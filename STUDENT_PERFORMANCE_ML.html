@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>STUDENT_PERFORMANCE_ML</title>
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+  <style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #1a1a1a;
+    background: #ffffff;
+    margin: 0;
+    padding: 24px;
+  }
+  .notebook { max-width: 1200px; margin: 0 auto; }
+
+  /* Header with title block and 3-dot menu */
+  .notebook-header { margin-bottom: 24px; }
+  .notebook-header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .notebook-header-info { display: flex; flex-direction: column; }
+  .notebook-name-label { font-size: 13px; font-weight: 400; color: #1a1a1a; }
+  .notebook-title { font-size: 40px; font-weight: 600; margin: 0; color: #1a1a1a; overflow-wrap: break-word; }
+  .notebook-exported-at { font-size: 13px; font-weight: 400; color: #5d6a85; }
+  .notebook-header-divider { border: none; border-top: 1px solid #d5dae4; margin: 16px 0 0 0; }
+
+  /* Collapse/expand via data-collapse-state — always included so cells honour their
+     initial metadata (codeCollapsed / collapsed) even without interactive controls. */
+  .cell[data-collapse-state="collapsed"] .cell-header { border-radius: 0 0 8px 8px; }
+  .cell[data-collapse-state="collapsed"] .cell-outputs,
+  .cell[data-collapse-state="code-only"] .cell-outputs,
+  .cell[data-collapse-state="results-only"] .cell-input,
+  .cell[data-collapse-state="collapsed"] .cell-input { display: none; }
+  .cell[data-collapse-state="code-only"] .cell-input { border-radius: 0 0 8px 8px; }
+
+  /* Cell — matches in-app notebook cell styling */
+  .cell {
+    border: 1px solid #d5dae4;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    background: #fff;
+    position: relative;
+  }
+  .cell-input { border-radius: 0; overflow: hidden; }
+  .cell-outputs { border-radius: 0 0 8px 8px; overflow: hidden; }
+  .cell-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    background: #fff;
+    font-size: 12px;
+    height: 36px;
+    border-radius: 8px 8px 0 0;
+  }
+  .cell-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #5d6a85;
+  }
+  .cell-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .cell-name { font-weight: 500; color: #333; }
+  .cell-counter { color: #888; font-family: monospace; }
+
+  /* Code input area — gray background matching reusableBackgroundAdditionalInfo */
+  .cell-input {
+    background: #f7f7f7;
+    position: relative;
+  }
+  .cell-input::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 3px;
+    width: 3px;
+    height: 100%;
+    border-radius: 1px;
+    background: #d5dae4;
+  }
+  .cell-status-success::before { background: #0e9c73; }
+  .cell-status-error::before { background: #d3132f; }
+  .cell-source pre {
+    margin: 0;
+    padding: 12px 16px;
+    overflow-x: auto;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre;
+    color: #1a1a1a;
+  }
+
+  /*
+   * Syntax highlighting — .tok-* classes emitted by @lezer/highlight's
+   * classHighlighter + lezerTagHighlighter (same as the live CodeMirror
+   * editor). Colours resolve the --editor-* CSS variables from light.css.
+   */
+  .tok-comment              { color: #5d6a85; } /* --editor-comment          (gray-70)  */
+  .tok-controlKeyword       { color: #653e03; } /* --editor-control-keyword  (yellow-90) */
+  .tok-definitionKeyword    { color: #085bd7; } /* --editor-keyword          (blue-60)  */
+  .tok-keyword              { color: #9712e8; } /* --editor-py-keyword                  */
+  .tok-variableName         { color: #002c6e; } /* --editor-variable-name    (blue-90)  */
+  .tok-name                 { color: #191e24; } /* --editor-text             (gray-90)  */
+  .tok-functionName         { color: #653e03; } /* --editor-function-name    (yellow-90) */
+  .tok-number               { color: #087959; } /* --editor-number           (green-80) */
+  .tok-string, .tok-string2 { color: #860112; } /* --editor-string           (red-80)   */
+  .tok-typeName             { color: #087959; } /* --editor-type-name        (green-80) */
+  .tok-bool                 { color: #9712e8; } /* --editor-py-keyword                  */
+  .tok-null                 { color: #9712e8; } /* --editor-py-keyword                  */
+  .tok-operator             { color: #191e24; } /* --editor-text             (gray-90)  */
+  .tok-punctuation          { color: #191e24; } /* --editor-text             (gray-90)  */
+  .tok-self                 { color: #9712e8; } /* --editor-py-keyword                  */
+  .tok-builtin              { color: #085bd7; } /* --editor-keyword          (blue-60)  */
+  .tok-specialVariable      { color: #002c6e; } /* --editor-variable-name    (blue-90)  */
+
+  /* SQL theme overrides (sqlTheme.ts) — SQL keywords are blue, builtins/numbers
+     use --editor-function (green), and string2/specialVariable differ from Python. */
+  .cell-sql .tok-keyword        { color: #085bd7; } /* --editor-keyword          (blue-60)  */
+  .cell-sql .tok-builtin        { color: #087959; } /* --editor-function         (green-80) */
+  .cell-sql .tok-string2        { color: #087959; } /* --editor-function         (green-80) */
+  .cell-sql .tok-specialVariable { color: #653e03; } /* --editor-control-keyword  (yellow-90) */
+
+  /* Outputs — white background, visually distinct from gray code input */
+  .cell-outputs { background: #fff; border-top: 1px solid #d5dae4; }
+  /* Table/chart results already have their own top border via .rv-container;
+     class applied at render time to avoid :has() (unsupported in Firefox <121). */
+  .cell-outputs-no-top-border { border-top: none; }
+
+  /* Markdown rendered as inline content — no cell border, no badge */
+  .markdown-block {
+    padding: 4px 4px 4px 20px;
+    line-height: 1.6;
+    margin-bottom: 4px;
+    color: #1a1a1a;
+  }
+  .markdown-block h1,.markdown-block h2,.markdown-block h3,
+  .markdown-block h4,.markdown-block h5,.markdown-block h6 {
+    margin-top: 16px; margin-bottom: 8px; font-weight: 600;
+  }
+  .markdown-block p { margin: 0 0 10px; }
+  .markdown-block code {
+    background: #f0f0f0; padding: 1px 4px; border-radius: 3px;
+    font-family: monospace; font-size: 12px;
+  }
+  .markdown-block pre {
+    background: #f5f5f5; padding: 10px; border-radius: 4px; overflow-x: auto;
+  }
+  .markdown-block blockquote {
+    border-left: 3px solid #ccc; margin: 0 0 10px; padding: 4px 12px; color: #555;
+  }
+  .markdown-block table { border-collapse: collapse; margin-bottom: 10px; }
+  .markdown-block th, .markdown-block td {
+    border: 1px solid #ddd; padding: 6px 10px;
+  }
+  .markdown-block th { background: #f5f5f5; font-weight: 600; }
+
+  .output-text {
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 0;
+    padding: 10px 16px;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+  .output-stderr { }
+  .output-error  { padding: 10px 16px; }
+  .output-sql-error { color: #5d6a85; padding: 10px 16px; } /* gray-70 — matches --editor-comment */
+
+  .output-markdown  { padding: 10px 16px; }
+  .output-html      { padding: 10px 16px; }
+  .output-json {
+    font-family: monospace; font-size: 13px; line-height: 1.45;
+    margin: 0; padding: 10px 16px; overflow-x: auto;
+    background: #fafafa; white-space: pre;
+  }
+  .output-image { padding: 10px 16px; }
+  .output-image img { display: block; }
+  .output-audio { padding: 10px 16px; }
+  .output-audio audio { max-width: 100%; width: 500px; }
+
+  /* Results Viewer: Tab toggle */
+  .rv-container { border-top: 1px solid #e0e0e0; }
+  .rv-tabs {
+    display: flex;
+    gap: 0;
+    padding: 0 8px;
+    background: #f7f7f7;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  .rv-tab {
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #666;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .rv-tab:hover { color: #1a1a1a; }
+  .rv-tab-active {
+    color: #0969da;
+    border-bottom-color: #0969da;
+  }
+  .rv-panel-hidden { display: none; }
+
+  /* Data grid (interactive scrollable table) */
+  .dg-container { background: #fff; }
+  .dg-toolbar {
+    display: flex;
+    align-items: center;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #666;
+    background: #f9f9f9;
+    border-bottom: 1px solid #e8e8e8;
+    position: relative;
+    z-index: 5;
+  }
+  .dg-row-count { font-weight: 500; flex-shrink: 0; }
+  .dg-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    flex-shrink: 1;
+    min-width: 0;
+    justify-content: flex-end;
+  }
+
+  /* Search control — collapsed icon that expands on hover. The static export keeps hover; the live
+     SearchControl.tsx expands on click (its toolbar can fold, which made hover-expand loop). */
+  .dg-search {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    width: 24px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: transparent;
+    transition: width 200ms ease, background-color 200ms ease, box-shadow 300ms ease;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .dg-search-expanded {
+    width: 250px;
+    background: #e8e8e8;
+    padding: 0 8px;
+    gap: 4px;
+    justify-content: flex-start;
+  }
+  .dg-search-expanded:focus-within {
+    box-shadow: 0 0 0 2px #0969da;
+  }
+  .dg-search-icon {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    color: #333;
+    flex-shrink: 0;
+  }
+  .dg-search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 12px;
+    color: #222;
+    padding: 0;
+    height: 100%;
+    display: none;
+  }
+  .dg-search-expanded .dg-search-input { display: block; }
+  .dg-search-input::placeholder { color: #888; }
+  .dg-search-clear {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: #555;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dg-search-expanded .dg-search-clear { display: flex; }
+  .dg-search-clear:hover { color: #111; background: rgba(0,0,0,0.08); }
+  .dg-search-clear svg { width: 14px; height: 14px; }
+
+  .dg-search:not(.dg-search-expanded):hover { background: #e8e8e8; }
+
+  /* Column selection button — icon-only tertiary button (matches BottomPaneIconButton) */
+  .dg-colsel-wrapper { position: relative; }
+  .dg-colsel-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: #555;
+    border-radius: 6px;
+  }
+  .dg-colsel-btn:hover { background: #e8e8e8; color: #222; }
+  .dg-colsel-btn svg { width: 16px; height: 16px; }
+
+  /* Column selection popover (matches ColumnSelectionPopover.tsx) */
+  .dg-colsel-popover[hidden] { display: none !important; }
+  .dg-colsel-popover {
+    position: fixed;
+    z-index: 1000;
+    width: 240px;
+    background: #fff;
+    border: 1px solid #d0d0d0;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.16);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dg-colsel-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .dg-colsel-search-icon {
+    position: absolute;
+    left: 8px;
+    width: 14px;
+    height: 14px;
+    color: #888;
+    pointer-events: none;
+  }
+  .dg-colsel-search-input {
+    width: 100%;
+    height: 30px;
+    padding: 4px 8px 4px 28px;
+    font-size: 12px;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px;
+    outline: none;
+    background: #f5f5f5;
+    color: #222;
+  }
+  .dg-colsel-search-input:focus { border-color: #0969da; background: #fff; }
+  .dg-colsel-search-input::placeholder { color: #888; }
+  .dg-colsel-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 13px;
+    color: #333;
+    cursor: pointer;
+    user-select: none;
+  }
+  .dg-colsel-item:hover { color: #111; }
+  .dg-colsel-item input { accent-color: #0969da; margin: 0; flex-shrink: 0; width: 14px; height: 14px; }
+  .dg-colsel-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dg-colsel-all { font-weight: 500; }
+  .dg-colsel-sep { height: 1px; background: #e0e0e0; margin: 0; }
+  .dg-colsel-list { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; }
+  .dg-colsel-apply {
+    width: 100%;
+    height: 32px;
+    border: none;
+    border-radius: 6px;
+    background: #0969da;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .dg-colsel-apply:hover { background: #0758b6; }
+  .dg-colsel-apply:disabled { background: #a0cfff; cursor: default; }
+  .dg-colsel-empty { font-size: 12px; color: #888; text-align: center; padding: 12px 0; }
+  .dg-colsel-empty[hidden] { display: none; }
+  .dg-scroll {
+    overflow: auto;
+    position: relative;
+    min-height: 120px;
+  }
+  .dg-search-empty {
+    padding: 48px 16px;
+    text-align: center;
+    font-size: 13px;
+    color: #888;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  .dg-search-empty[hidden] { display: none; }
+  .dg-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    min-width: 100%;
+    table-layout: auto;
+  }
+  .dg-table thead { position: sticky; top: 0; z-index: 2; }
+  .dg-table th {
+    background: #f5f5f5;
+    border-bottom: 2px solid #d0d0d0;
+    border-right: 1px solid #e8e8e8;
+    padding: 0 4px 0 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-align: left;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 12px;
+    color: #333;
+    height: 36px;
+  }
+  .dg-col-header {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 100%;
+  }
+  .dg-col-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dg-sort-arrow { font-size: 10px; color: #0969da; flex-shrink: 0; }
+  .dg-col-menu-btn {
+    flex-shrink: 0;
+    opacity: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px 4px;
+    font-size: 15px;
+    color: #555;
+    line-height: 1;
+    border-radius: 3px;
+  }
+  th:hover .dg-col-menu-btn { opacity: 1; }
+  .dg-col-menu-btn:hover { background: #e0e0e0; color: #111; }
+  .dg-col-menu {
+    position: fixed;
+    background: #fff;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+    z-index: 1000;
+    min-width: 160px;
+    padding: 4px;
+  }
+  .dg-col-menu-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 7px 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    color: #222;
+    border-radius: 4px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  .dg-col-menu-item:hover { background: #f0f7ff; }
+  .dg-col-menu-item.dg-active { background: #e8f0fe; color: #0969da; font-weight: 500; }
+  .dg-col-menu-item.dg-active:hover { background: #d4e4fc; }
+  .dg-col-menu-sep { height: 1px; background: #e8e8e8; margin: 4px 0; }
+  .dg-submenu-header { display: flex; justify-content: space-between; align-items: center; }
+  .dg-submenu-arrow { font-size: 9px; color: #888; margin-left: 4px; }
+  .dg-submenu-list { border-left: 2px solid #e0e8f8; margin-left: 8px; }
+  .dg-submenu-item { padding-left: 12px !important; font-size: 11.5px; color: #444; }
+  .dg-stats-row th {
+    background: #f0f7ff;
+    font-weight: 400;
+    font-size: 11px;
+    color: #555;
+    padding: 3px 12px;
+    border-bottom: 1px solid #c8daf8;
+    white-space: nowrap;
+  }
+  .dg-stats-row .dg-row-num { background: #f0f7ff !important; }
+  .dg-table td {
+    border-bottom: 1px solid #eee;
+    border-right: 1px solid #f0f0f0;
+    padding: 0 12px;
+    height: 28px;
+    color: #1a1a1a;
+  }
+  .dg-cell {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dg-table tr:hover td { background: #f0f7ff; }
+  .dg-table tr:nth-child(even) td { background: #fafafa; }
+  .dg-table tr:nth-child(even):hover td { background: #f0f7ff; }
+  .dg-row-num {
+    color: #999;
+    text-align: right;
+    padding: 4px 8px !important;
+    width: 48px;
+    min-width: 48px;
+    max-width: 48px;
+    font-size: 11px;
+    user-select: none;
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #f9f9f9 !important;
+    border-right: 1px solid #e0e0e0 !important;
+  }
+  th.dg-row-num {
+    background: #f5f5f5 !important;
+    z-index: 3;
+  }
+
+  /* Charts */
+  .output-vega  { padding: 10px 16px; }
+  .output-plotly { padding: 10px 16px; min-height: 400px; }
+
+  /* Query placeholder */
+  .output-query-placeholder {
+    padding: 10px 16px;
+    color: #888;
+    font-style: italic;
+    font-size: 13px;
+    border-top: 1px dashed #e0e0e0;
+  }
+  .output-warning {
+    padding: 8px 16px;
+    background: #fffbeb;
+    color: #92400e;
+    border-left: 3px solid #f59e0b;
+    font-size: 13px;
+    margin: 4px 0;
+  }
+  .output-other { padding: 10px 16px; color: #888; font-style: italic; font-size: 13px; }
+
+  /* Chart editor (left sidebar + chart area) */
+  .ch-layout {
+    display: flex;
+    min-height: 340px;
+    background: #fff;
+  }
+  .ch-sidebar {
+    width: 220px;
+    min-width: 220px;
+    flex-shrink: 0;
+    border-right: 1px solid #e0e0e0;
+    background: #f9f9f9;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 10px;
+    overflow-y: auto;
+  }
+  .ch-form { display: flex; flex-direction: column; gap: 6px; }
+  .ch-field-row { display: flex; align-items: center; gap: 6px; }
+  .ch-label {
+    width: 72px;
+    min-width: 72px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #555;
+    flex-shrink: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  .ch-select {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    border: 1px solid #d0d0d0;
+    border-radius: 4px;
+    padding: 4px 4px;
+    background: #fff;
+    color: #222;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  .ch-divider { height: 1px; background: #e8e8e8; margin: 2px 0; }
+
+  /* Multi-Y axis select: stacked dropdowns + Add column button */
+  .ch-multi-y { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+  .ch-multi-y-item { display: flex; align-items: center; gap: 4px; }
+  .ch-multi-y-item .ch-select { flex: 1; min-width: 0; }
+  .ch-remove-btn {
+    background: none; border: none; cursor: pointer; color: #888;
+    font-size: 12px; padding: 2px 4px; border-radius: 3px; line-height: 1; flex-shrink: 0;
+  }
+  .ch-remove-btn:hover { background: #eee; color: #333; }
+  .ch-add-col-wrapper { position: relative; }
+  .ch-add-col-btn {
+    background: none; border: 1px dashed #ccc; border-radius: 4px;
+    font-size: 11px; color: #555; cursor: pointer; padding: 3px 8px; width: 100%;
+    text-align: left;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  .ch-add-col-btn:hover { border-color: #999; background: #f5f5f5; }
+  .ch-add-col-menu {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 10;
+    background: #fff; border: 1px solid #d0d0d0; border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12); max-height: 200px; overflow-y: auto;
+    margin-top: 2px;
+  }
+  .ch-add-col-header {
+    font-size: 10px; font-weight: 600; color: #888; padding: 6px 8px 2px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .ch-add-col-item {
+    display: block; width: 100%; background: none; border: none; text-align: left;
+    font-size: 12px; padding: 5px 8px; cursor: pointer; color: #222;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  .ch-add-col-item:hover { background: #f0f4ff; }
+
+  /* Toggle switch for axis labels */
+  .ch-toggle-row { align-items: flex-start; }
+  .ch-toggle-right { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+  .ch-toggle {
+    position: relative; width: 32px; height: 18px; border-radius: 9px;
+    background: #ccc; border: none; cursor: pointer; padding: 0; flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .ch-toggle.ch-toggle-on { background: #0078d4; }
+  .ch-toggle-knob {
+    position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+    border-radius: 50%; background: #fff; transition: left 0.15s;
+  }
+  .ch-toggle.ch-toggle-on .ch-toggle-knob { left: 16px; }
+  .ch-text-input {
+    font-size: 12px; border: 1px solid #d0d0d0; border-radius: 4px;
+    padding: 4px 6px; width: 100%; background: #fff; color: #222;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  .ch-text-input::placeholder { color: #aaa; }
+
+  .ch-area {
+    flex: 1;
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 8px 4px;
+  }
+  .ch-area > div { width: 100%; }
+
+  /*
+   * ANSI colour classes emitted by ansi_up (use_classes=true).
+   * Class names use the -fg suffix (e.g. ansi-red-fg).
+   * Hex values are the resolved light-mode Balto base-color tokens matching
+   * the --editor-* mappings in NotebookResults.css so the export looks
+   * consistent with the in-app rendering.
+   *
+   *   red/bright-red         → --editor-string          → base-color-red-80     #860112
+   *   green/bright-green     → --editor-function         → base-color-green-80   #087959
+   *   yellow/bright-yellow   → --editor-control-keyword  → base-color-yellow-90  #653e03
+   *   blue/bright-blue       → --editor-keyword          → base-color-blue-60    #085bd7
+   *   magenta/bright-magenta → --editor-py-keyword       →                       #9712e8
+   *   cyan/bright-cyan       → --editor-variable-name    → base-color-blue-90    #002c6e
+   *   black/bright-black     → --editor-comment          → base-color-gray-70    #5d6a85
+   *   white/bright-white     → --editor-text             → base-color-gray-90    #191e24
+   */
+  .ansi-black-fg, .ansi-bright-black-fg   { color: #5d6a85; }
+  .ansi-red-fg, .ansi-bright-red-fg       { color: #860112; }
+  .ansi-green-fg, .ansi-bright-green-fg   { color: #087959; }
+  .ansi-yellow-fg, .ansi-bright-yellow-fg { color: #653e03; }
+  .ansi-blue-fg, .ansi-bright-blue-fg     { color: #085bd7; }
+  .ansi-magenta-fg, .ansi-bright-magenta-fg { color: #9712e8; }
+  .ansi-cyan-fg, .ansi-bright-cyan-fg     { color: #002c6e; }
+  .ansi-white-fg, .ansi-bright-white-fg   { color: #191e24; }
+  .ansi-yellow-bg { background-color: #fff8e6; }
+  .ansi-bold { font-weight: bold; }
+</style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="icon-search" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7 2a5 5 0 0 1 3.871 8.164l3.983 3.983-.707.707-3.983-3.983A5 5 0 1 1 7 2m0 1a4 4 0 1 0 0 8 4 4 0 0 0 0-8" clip-rule="evenodd"/></symbol>
+<symbol id="icon-clear-fill" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1m0 6.293L5.354 4.646l-.708.708L7.293 8l-2.647 2.646.708.707L8 8.708l2.646 2.646.707-.707L8.708 8l2.646-2.646-.707-.708z" clip-rule="evenodd"/></symbol>
+<symbol id="icon-col-filter" viewBox="0 0 16 16"><path d="M6.5 2a.5.5 0 0 1 .5.5V4H6V3H3v10h3v-3h1v3.5a.5.5 0 0 1-.5.5h-4l-.1-.01a.5.5 0 0 1-.4-.49v-11a.5.5 0 0 1 .5-.5z"/><path fill-rule="evenodd" d="M14.972 5a.5.5 0 0 1 .393.809L12 10.09v3.41a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-3.41L5.636 5.809A.5.5 0 0 1 6.029 5zM9.786 9.472a1 1 0 0 1 .214.618V13h1v-2.91a1 1 0 0 1 .214-.617L13.944 6H7.057z" clip-rule="evenodd"/></symbol>
+<symbol id="icon-lang-python" viewBox="0 0 16 16"><path d="M3 12.5a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V12h1v.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 12.5V12h1z"/><path fill-rule="evenodd" d="M5.75 5.113q.593 0 1.04.242.444.24.69.672.25.435.25 1.012v.008q0 .582-.25 1.016a1.7 1.7 0 0 1-.69.671 2.2 2.2 0 0 1-1.04.239H4.605v1.777h-1.18V5.113zM4.605 8.051h.856q.508 0 .789-.258.285-.262.285-.742v-.008q0-.48-.285-.738-.28-.258-.79-.258h-.855z" clip-rule="evenodd"/><path d="M10.395 7.484h.07l1.238-2.37h1.277l-1.964 3.53v2.106h-1.18V8.645L7.875 5.113h1.277zM12.5 2A1.5 1.5 0 0 1 14 3.5V4h-1v-.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5V4H2v-.5A1.5 1.5 0 0 1 3.5 2z"/></symbol>
+<symbol id="icon-lang-sql" viewBox="0 0 16 16"><path d="M3 12.5a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V12h1v.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 12.5V12h1z"/><path fill-rule="evenodd" d="M8.534 5.441q.728 0 1.258.315.533.315.823.895.291.582.291 1.378v.007q0 .796-.29 1.377a2.15 2.15 0 0 1-.535.691l.664.885h-.96l-.376-.5a2.7 2.7 0 0 1-.875.138q-.732 0-1.264-.315a2.13 2.13 0 0 1-.825-.899q-.287-.58-.287-1.377V8.03q0-.8.291-1.378.294-.581.827-.895.534-.315 1.258-.315m0 .875q-.4 0-.697.212a1.35 1.35 0 0 0-.462.595 2.3 2.3 0 0 0-.164.906v.007q0 .52.161.905.164.387.458.599.297.212.704.212c.104 0 .2-.016.294-.037L8.2 8.877h.96l.319.425q.124-.156.211-.36.164-.387.165-.906V8.03q0-.522-.165-.906a1.33 1.33 0 0 0-.458-.595 1.17 1.17 0 0 0-.697-.212" clip-rule="evenodd"/><path d="M3.687 5.441q.573 0 .984.189.414.184.646.509.233.322.263.735l.004.044h-.97l-.008-.041a.6.6 0 0 0-.15-.31.8.8 0 0 0-.314-.21 1.2 1.2 0 0 0-.455-.078q-.253 0-.445.075a.7.7 0 0 0-.297.212.5.5 0 0 0-.106.318v.004q0 .239.191.392.195.15.63.24l.523.106q.523.105.85.287.332.18.49.454t.157.66v.003q0 .49-.243.848-.24.356-.687.554-.445.195-1.06.195a2.7 2.7 0 0 1-1.022-.178 1.6 1.6 0 0 1-.684-.499 1.4 1.4 0 0 1-.276-.762l-.004-.055H2.7l.003.034a.56.56 0 0 0 .15.325.9.9 0 0 0 .356.215q.222.079.51.08.276 0 .485-.083a.8.8 0 0 0 .324-.225q.12-.147.12-.335V9.14a.46.46 0 0 0-.198-.39q-.195-.147-.656-.242l-.52-.107q-.768-.156-1.118-.515-.348-.36-.348-.92v-.003q0-.458.243-.8.242-.342.666-.53.423-.192.97-.192m8.952 4.209h2.194v.85h-3.227V5.568h1.033zM12.5 2A1.5 1.5 0 0 1 14 3.5V4h-1v-.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5V4H2v-.5A1.5 1.5 0 0 1 3.5 2z"/></symbol>
+</svg>
+  <div id="dg-col-menu" class="dg-col-menu" hidden></div>
+  <div class="notebook">
+    <div class="notebook-header">
+      <div class="notebook-header-top">
+        <div class="notebook-header-info">
+          <span class="notebook-name-label">Notebook name</span>
+          <h1 class="notebook-title">STUDENT_PERFORMANCE_ML</h1>
+          <span class="notebook-exported-at">Exported at 11:57 AM GMT+5:30 on December 15, 2026</span>
+        </div>
+        
+      </div>
+      <hr class="notebook-header-divider" />
+    </div>
+    <div class="cell cell-sql" data-index="1" data-collapse-state="expanded">
+  <div class="cell-header"><span class="cell-badge"><svg class="cell-icon" viewBox="0 0 16 16" fill="#5d6a85"><use href="#icon-lang-sql"/></svg>SQL</span><span class="cell-counter">[1]</span></div>
+  <div class="cell-input cell-status-success"><div class="cell-source"><pre><code class="language-sql">
+<span class="tok-keyword">SELECT</span> <span class="tok-keyword">COUNT</span><span class="tok-punctuation">(</span><span class="tok-operator">*</span><span class="tok-punctuation">)</span> <span class="tok-keyword">AS</span> TOTAL_RECORDS
+<span class="tok-keyword">FROM</span> STUDENT_ML_DB.PUBLIC.STUDENT_PERFORMANCE;
+</code></pre></div></div>
+  <div class="cell-outputs"><div class="dg-container">
+  <div class="dg-toolbar">
+    <span class="dg-row-count" data-original="1 row">1 row</span>
+    <div class="dg-toolbar-actions">
+      <div class="dg-search" onmouseenter="dgSearchHover(this,true)" onmouseleave="dgSearchHover(this,false)">
+        <svg class="dg-search-icon" viewBox="0 0 16 16" fill="currentColor"><use href="#icon-search"/></svg>
+        <input class="dg-search-input" type="text" placeholder="Search results" oninput="dgSearchTable(this)" onfocus="dgSearchFocus(this,true)" onblur="dgSearchFocus(this,false)" onkeydown="if(event.key==='Escape'){dgSearchClear(this)}">
+        <button class="dg-search-clear" onclick="dgSearchClear(this)" title="Clear search" hidden>
+          <svg viewBox="0 0 16 16" fill="currentColor"><use href="#icon-clear-fill"/></svg>
+        </button>
+      </div>
+      <div class="dg-colsel-wrapper">
+        <button class="dg-colsel-btn" onclick="dgToggleColSel(this)" title="Column selection">
+          <svg viewBox="0 0 16 16" fill="currentColor"><use href="#icon-col-filter"/></svg>
+        </button>
+        <div class="dg-colsel-popover" hidden>
+          <div class="dg-colsel-search">
+            <svg class="dg-colsel-search-icon" viewBox="0 0 16 16" fill="currentColor"><use href="#icon-search"/></svg>
+            <input class="dg-colsel-search-input" type="text" placeholder="Search" oninput="dgColSelSearch(this)">
+          </div>
+          <label class="dg-colsel-item dg-colsel-all"><input type="checkbox" checked onchange="dgToggleAllCols(this)"><span class="dg-colsel-label">Select all</span></label>
+          <div class="dg-colsel-sep"></div>
+          <div class="dg-colsel-list"><label class="dg-colsel-item"><input type="checkbox" checked data-col="0" onchange="dgToggleCol(this)"><span class="dg-colsel-label">TOTAL_RECORDS</span></label></div>
+          <div class="dg-colsel-empty" hidden></div>
+          <div class="dg-colsel-sep"></div>
+          <button class="dg-colsel-apply" onclick="dgColSelApply(this)">Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dg-scroll" style="max-height:64px">
+    <table class="dg-table">
+      <thead>
+        <tr><th class="dg-row-num"></th><th data-col-type="quantitative"><div class="dg-col-header"><span class="dg-col-name">TOTAL_RECORDS</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,1)">&#8942;</button></div></th></tr>
+        <tr class="dg-stats-row" hidden><th class="dg-row-num"></th><th class="dg-stats-th"></th></tr>
+      </thead>
+      <tbody><tr><td class="dg-row-num">1</td><td><div class="dg-cell" data-raw="6607">6607</div></td></tr></tbody>
+    </table>
+    <div class="dg-search-empty" hidden></div>
+  </div>
+</div></div>
+</div>
+<div class="cell cell-sql" data-index="2" data-collapse-state="expanded">
+  <div class="cell-header"><span class="cell-badge"><svg class="cell-icon" viewBox="0 0 16 16" fill="#5d6a85"><use href="#icon-lang-sql"/></svg>SQL</span><span class="cell-counter">[2]</span></div>
+  <div class="cell-input cell-status-success"><div class="cell-source"><pre><code class="language-sql">
+<span class="tok-keyword">SELECT</span> <span class="tok-operator">*</span>
+<span class="tok-keyword">FROM</span> STUDENT_ML_DB.PUBLIC.STUDENT_PERFORMANCE
+<span class="tok-keyword">LIMIT</span> <span class="tok-number">10</span>;
+</code></pre></div></div>
+  <div class="cell-outputs cell-outputs-no-top-border"><div class="rv-container" id="res-1">
+  <div class="rv-tabs">
+    <button class="rv-tab rv-tab-active" data-target="res-1-table" onclick="switchTab(this)">Table</button>
+    <button class="rv-tab" data-target="res-1-chart" onclick="switchTab(this)">Chart</button>
+  </div>
+  <div class="rv-panel" id="res-1-table"><div class="dg-container">
+  <div class="dg-toolbar">
+    <span class="dg-row-count" data-original="10 rows">10 rows</span>
+    <div class="dg-toolbar-actions">
+      <div class="dg-search" onmouseenter="dgSearchHover(this,true)" onmouseleave="dgSearchHover(this,false)">
+        <svg class="dg-search-icon" viewBox="0 0 16 16" fill="currentColor"><use href="#icon-search"/></svg>
+        <input class="dg-search-input" type="text" placeholder="Search results" oninput="dgSearchTable(this)" onfocus="dgSearchFocus(this,true)" onblur="dgSearchFocus(this,false)" onkeydown="if(event.key==='Escape'){dgSearchClear(this)}">
+        <button class="dg-search-clear" onclick="dgSearchClear(this)" title="Clear search" hidden>
+          <svg viewBox="0 0 16 16" fill="currentColor"><use href="#icon-clear-fill"/></svg>
+        </button>
+      </div>
+      <div class="dg-colsel-wrapper">
+        <button class="dg-colsel-btn" onclick="dgToggleColSel(this)" title="Column selection">
+          <svg viewBox="0 0 16 16" fill="currentColor"><use href="#icon-col-filter"/></svg>
+        </button>
+        <div class="dg-colsel-popover" hidden>
+          <div class="dg-colsel-search">
+            <svg class="dg-colsel-search-icon" viewBox="0 0 16 16" fill="currentColor"><use href="#icon-search"/></svg>
+            <input class="dg-colsel-search-input" type="text" placeholder="Search" oninput="dgColSelSearch(this)">
+          </div>
+          <label class="dg-colsel-item dg-colsel-all"><input type="checkbox" checked onchange="dgToggleAllCols(this)"><span class="dg-colsel-label">Select all</span></label>
+          <div class="dg-colsel-sep"></div>
+          <div class="dg-colsel-list"><label class="dg-colsel-item"><input type="checkbox" checked data-col="0" onchange="dgToggleCol(this)"><span class="dg-colsel-label">HOURS_STUDIED</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="1" onchange="dgToggleCol(this)"><span class="dg-colsel-label">ATTENDANCE</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="2" onchange="dgToggleCol(this)"><span class="dg-colsel-label">PARENTAL_INVOLVEMENT</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="3" onchange="dgToggleCol(this)"><span class="dg-colsel-label">ACCESS_TO_RESOURCES</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="4" onchange="dgToggleCol(this)"><span class="dg-colsel-label">EXTRACURRICULAR_ACTIVITIES</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="5" onchange="dgToggleCol(this)"><span class="dg-colsel-label">SLEEP_HOURS</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="6" onchange="dgToggleCol(this)"><span class="dg-colsel-label">PREVIOUS_SCORES</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="7" onchange="dgToggleCol(this)"><span class="dg-colsel-label">MOTIVATION_LEVEL</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="8" onchange="dgToggleCol(this)"><span class="dg-colsel-label">INTERNET_ACCESS</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="9" onchange="dgToggleCol(this)"><span class="dg-colsel-label">TUTORING_SESSIONS</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="10" onchange="dgToggleCol(this)"><span class="dg-colsel-label">FAMILY_INCOME</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="11" onchange="dgToggleCol(this)"><span class="dg-colsel-label">TEACHER_QUALITY</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="12" onchange="dgToggleCol(this)"><span class="dg-colsel-label">SCHOOL_TYPE</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="13" onchange="dgToggleCol(this)"><span class="dg-colsel-label">PEER_INFLUENCE</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="14" onchange="dgToggleCol(this)"><span class="dg-colsel-label">PHYSICAL_ACTIVITY</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="15" onchange="dgToggleCol(this)"><span class="dg-colsel-label">LEARNING_DISABILITIES</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="16" onchange="dgToggleCol(this)"><span class="dg-colsel-label">PARENTAL_EDUCATION_LEVEL</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="17" onchange="dgToggleCol(this)"><span class="dg-colsel-label">DISTANCE_FROM_HOME</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="18" onchange="dgToggleCol(this)"><span class="dg-colsel-label">GENDER</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="19" onchange="dgToggleCol(this)"><span class="dg-colsel-label">EXAM_SCORE</span></label></div>
+          <div class="dg-colsel-empty" hidden></div>
+          <div class="dg-colsel-sep"></div>
+          <button class="dg-colsel-apply" onclick="dgColSelApply(this)">Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dg-scroll" style="max-height:316px">
+    <table class="dg-table">
+      <thead>
+        <tr><th class="dg-row-num"></th><th data-col-type="quantitative"><div class="dg-col-header"><span class="dg-col-name">HOURS_STUDIED</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,1)">&#8942;</button></div></th><th data-col-type="quantitative"><div class="dg-col-header"><span class="dg-col-name">ATTENDANCE</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,2)">&#8942;</button></div></th><th data-col-type="nominal"><div class="dg-col-header"><span class="dg-col-name">PARENTAL_INVOLVEMENT</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,3)">&#8942;</button></div></th><th data-col-type="nominal"><div class="dg-col-header"><span class="dg-col-name">ACCESS_TO_RESOURCES</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,4)">&#8942;</button></div></th><th data-col-type="nominal"><div class="dg-col-header"><span class="dg-col-name">EXTRACURRICULAR_ACTIVITIES</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,5)">&#8942;</button></div></th><th data-col-type="quantitative"><div class="dg-col-header"><span class="dg-col-name">SLEEP_HOURS</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,6)">&#8942;</button></div></th><th data-col-type="quantitative"><div class="dg-col-header"><span class="dg-col-name">PREVIOUS_SCORES</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,7)">&#8942;</button></div></th><th data-col-type="nominal"><div class="dg-col-header"><span class="dg-col-name">MOTIVATION_LEVEL</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,8)">&#8942;</button></div></th><th data-col-type="nominal"><div class="dg-col-header"><span class="dg-col-name">INTERNET_ACCESS</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,9)">&#8942;</button></div></th><th data-col-type="quantitative"><div class="dg-col-header"><span class="dg-col-name">TUTORING_SESSIONS</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,10)">&#8942;</button></div></th><th data-col-type="nominal"><div class="dg-col-header"><span class="dg-col-name">FAMILY_INCOME</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,11)">&#8942;</button></div></th><th data-col-type="nominal"><div class="dg-col-header"><span class="dg-col-name">TEACHER_QUALITY</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,12)">&#8942;</button></div></th><th data-col-type="nominal"><div class="dg-col-header"><span class="dg-col-name">SCHOOL_TYPE</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,13)">&#8942;</button></div></th><th data-col-type="nominal"><div class="dg-col-header"><span class="dg-col-name">PEER_INFLUENCE</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,14)">&#8942;</button></div></th><th data-col-type="quantitative"><div class="dg-col-header"><span class="dg-col-name">PHYSICAL_ACTIVITY</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,15)">&#8942;</button></div></th><th data-col-type="nominal"><div class="dg-col-header"><span class="dg-col-name">LEARNING_DISABILITIES</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,16)">&#8942;</button></div></th><th data-col-type="nominal"><div class="dg-col-header"><span class="dg-col-name">PARENTAL_EDUCATION_LEVEL</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,17)">&#8942;</button></div></th><th data-col-type="nominal"><div class="dg-col-header"><span class="dg-col-name">DISTANCE_FROM_HOME</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,18)">&#8942;</button></div></th><th data-col-type="nominal"><div class="dg-col-header"><span class="dg-col-name">GENDER</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,19)">&#8942;</button></div></th><th data-col-type="quantitative"><div class="dg-col-header"><span class="dg-col-name">EXAM_SCORE</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,20)">&#8942;</button></div></th></tr>
+        <tr class="dg-stats-row" hidden><th class="dg-row-num"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th></tr>
+      </thead>
+      <tbody><tr><td class="dg-row-num">1</td><td><div class="dg-cell" data-raw="23">23</div></td><td><div class="dg-cell" data-raw="84">84</div></td><td><div class="dg-cell" data-raw="Low">Low</div></td><td><div class="dg-cell" data-raw="High">High</div></td><td><div class="dg-cell" data-raw="FALSE">FALSE</div></td><td><div class="dg-cell" data-raw="7">7</div></td><td><div class="dg-cell" data-raw="73">73</div></td><td><div class="dg-cell" data-raw="Low">Low</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="0">0</div></td><td><div class="dg-cell" data-raw="Low">Low</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Public">Public</div></td><td><div class="dg-cell" data-raw="Positive">Positive</div></td><td><div class="dg-cell" data-raw="3">3</div></td><td><div class="dg-cell" data-raw="FALSE">FALSE</div></td><td><div class="dg-cell" data-raw="High School">High School</div></td><td><div class="dg-cell" data-raw="Near">Near</div></td><td><div class="dg-cell" data-raw="Male">Male</div></td><td><div class="dg-cell" data-raw="67">67</div></td></tr><tr><td class="dg-row-num">2</td><td><div class="dg-cell" data-raw="19">19</div></td><td><div class="dg-cell" data-raw="64">64</div></td><td><div class="dg-cell" data-raw="Low">Low</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="FALSE">FALSE</div></td><td><div class="dg-cell" data-raw="8">8</div></td><td><div class="dg-cell" data-raw="59">59</div></td><td><div class="dg-cell" data-raw="Low">Low</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="2">2</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Public">Public</div></td><td><div class="dg-cell" data-raw="Negative">Negative</div></td><td><div class="dg-cell" data-raw="4">4</div></td><td><div class="dg-cell" data-raw="FALSE">FALSE</div></td><td><div class="dg-cell" data-raw="College">College</div></td><td><div class="dg-cell" data-raw="Moderate">Moderate</div></td><td><div class="dg-cell" data-raw="Female">Female</div></td><td><div class="dg-cell" data-raw="61">61</div></td></tr><tr><td class="dg-row-num">3</td><td><div class="dg-cell" data-raw="24">24</div></td><td><div class="dg-cell" data-raw="98">98</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="7">7</div></td><td><div class="dg-cell" data-raw="91">91</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="2">2</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Public">Public</div></td><td><div class="dg-cell" data-raw="Neutral">Neutral</div></td><td><div class="dg-cell" data-raw="4">4</div></td><td><div class="dg-cell" data-raw="FALSE">FALSE</div></td><td><div class="dg-cell" data-raw="Postgraduate">Postgraduate</div></td><td><div class="dg-cell" data-raw="Near">Near</div></td><td><div class="dg-cell" data-raw="Male">Male</div></td><td><div class="dg-cell" data-raw="74">74</div></td></tr><tr><td class="dg-row-num">4</td><td><div class="dg-cell" data-raw="29">29</div></td><td><div class="dg-cell" data-raw="89">89</div></td><td><div class="dg-cell" data-raw="Low">Low</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="8">8</div></td><td><div class="dg-cell" data-raw="98">98</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="1">1</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Public">Public</div></td><td><div class="dg-cell" data-raw="Negative">Negative</div></td><td><div class="dg-cell" data-raw="4">4</div></td><td><div class="dg-cell" data-raw="FALSE">FALSE</div></td><td><div class="dg-cell" data-raw="High School">High School</div></td><td><div class="dg-cell" data-raw="Moderate">Moderate</div></td><td><div class="dg-cell" data-raw="Male">Male</div></td><td><div class="dg-cell" data-raw="71">71</div></td></tr><tr><td class="dg-row-num">5</td><td><div class="dg-cell" data-raw="19">19</div></td><td><div class="dg-cell" data-raw="92">92</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="6">6</div></td><td><div class="dg-cell" data-raw="65">65</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="3">3</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="High">High</div></td><td><div class="dg-cell" data-raw="Public">Public</div></td><td><div class="dg-cell" data-raw="Neutral">Neutral</div></td><td><div class="dg-cell" data-raw="4">4</div></td><td><div class="dg-cell" data-raw="FALSE">FALSE</div></td><td><div class="dg-cell" data-raw="College">College</div></td><td><div class="dg-cell" data-raw="Near">Near</div></td><td><div class="dg-cell" data-raw="Female">Female</div></td><td><div class="dg-cell" data-raw="70">70</div></td></tr><tr><td class="dg-row-num">6</td><td><div class="dg-cell" data-raw="19">19</div></td><td><div class="dg-cell" data-raw="88">88</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="8">8</div></td><td><div class="dg-cell" data-raw="89">89</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="3">3</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Public">Public</div></td><td><div class="dg-cell" data-raw="Positive">Positive</div></td><td><div class="dg-cell" data-raw="3">3</div></td><td><div class="dg-cell" data-raw="FALSE">FALSE</div></td><td><div class="dg-cell" data-raw="Postgraduate">Postgraduate</div></td><td><div class="dg-cell" data-raw="Near">Near</div></td><td><div class="dg-cell" data-raw="Male">Male</div></td><td><div class="dg-cell" data-raw="71">71</div></td></tr><tr><td class="dg-row-num">7</td><td><div class="dg-cell" data-raw="29">29</div></td><td><div class="dg-cell" data-raw="84">84</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Low">Low</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="7">7</div></td><td><div class="dg-cell" data-raw="68">68</div></td><td><div class="dg-cell" data-raw="Low">Low</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="1">1</div></td><td><div class="dg-cell" data-raw="Low">Low</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Private">Private</div></td><td><div class="dg-cell" data-raw="Neutral">Neutral</div></td><td><div class="dg-cell" data-raw="2">2</div></td><td><div class="dg-cell" data-raw="FALSE">FALSE</div></td><td><div class="dg-cell" data-raw="High School">High School</div></td><td><div class="dg-cell" data-raw="Moderate">Moderate</div></td><td><div class="dg-cell" data-raw="Male">Male</div></td><td><div class="dg-cell" data-raw="67">67</div></td></tr><tr><td class="dg-row-num">8</td><td><div class="dg-cell" data-raw="25">25</div></td><td><div class="dg-cell" data-raw="78">78</div></td><td><div class="dg-cell" data-raw="Low">Low</div></td><td><div class="dg-cell" data-raw="High">High</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="6">6</div></td><td><div class="dg-cell" data-raw="50">50</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="1">1</div></td><td><div class="dg-cell" data-raw="High">High</div></td><td><div class="dg-cell" data-raw="High">High</div></td><td><div class="dg-cell" data-raw="Public">Public</div></td><td><div class="dg-cell" data-raw="Negative">Negative</div></td><td><div class="dg-cell" data-raw="2">2</div></td><td><div class="dg-cell" data-raw="FALSE">FALSE</div></td><td><div class="dg-cell" data-raw="High School">High School</div></td><td><div class="dg-cell" data-raw="Far">Far</div></td><td><div class="dg-cell" data-raw="Male">Male</div></td><td><div class="dg-cell" data-raw="66">66</div></td></tr><tr><td class="dg-row-num">9</td><td><div class="dg-cell" data-raw="17">17</div></td><td><div class="dg-cell" data-raw="94">94</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="High">High</div></td><td><div class="dg-cell" data-raw="FALSE">FALSE</div></td><td><div class="dg-cell" data-raw="6">6</div></td><td><div class="dg-cell" data-raw="80">80</div></td><td><div class="dg-cell" data-raw="High">High</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="0">0</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Low">Low</div></td><td><div class="dg-cell" data-raw="Private">Private</div></td><td><div class="dg-cell" data-raw="Neutral">Neutral</div></td><td><div class="dg-cell" data-raw="1">1</div></td><td><div class="dg-cell" data-raw="FALSE">FALSE</div></td><td><div class="dg-cell" data-raw="College">College</div></td><td><div class="dg-cell" data-raw="Near">Near</div></td><td><div class="dg-cell" data-raw="Male">Male</div></td><td><div class="dg-cell" data-raw="69">69</div></td></tr><tr><td class="dg-row-num">10</td><td><div class="dg-cell" data-raw="23">23</div></td><td><div class="dg-cell" data-raw="98">98</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="8">8</div></td><td><div class="dg-cell" data-raw="71">71</div></td><td><div class="dg-cell" data-raw="Medium">Medium</div></td><td><div class="dg-cell" data-raw="TRUE">TRUE</div></td><td><div class="dg-cell" data-raw="0">0</div></td><td><div class="dg-cell" data-raw="High">High</div></td><td><div class="dg-cell" data-raw="High">High</div></td><td><div class="dg-cell" data-raw="Public">Public</div></td><td><div class="dg-cell" data-raw="Positive">Positive</div></td><td><div class="dg-cell" data-raw="5">5</div></td><td><div class="dg-cell" data-raw="FALSE">FALSE</div></td><td><div class="dg-cell" data-raw="High School">High School</div></td><td><div class="dg-cell" data-raw="Moderate">Moderate</div></td><td><div class="dg-cell" data-raw="Male">Male</div></td><td><div class="dg-cell" data-raw="72">72</div></td></tr></tbody>
+    </table>
+    <div class="dg-search-empty" hidden></div>
+  </div>
+</div></div>
+  <div class="rv-panel rv-panel-hidden" id="res-1-chart"><div class="ch-layout" id="ch-1"><script type="application/json" id="ch-1-cols">[{"name":"PARENTAL_INVOLVEMENT","type":"nominal"},{"name":"HOURS_STUDIED","type":"quantitative"}]</script><script type="application/json" id="ch-1-vals">[{"PARENTAL_INVOLVEMENT":"Low","HOURS_STUDIED":"23"},{"PARENTAL_INVOLVEMENT":"Low","HOURS_STUDIED":"19"},{"PARENTAL_INVOLVEMENT":"Medium","HOURS_STUDIED":"24"},{"PARENTAL_INVOLVEMENT":"Low","HOURS_STUDIED":"29"},{"PARENTAL_INVOLVEMENT":"Medium","HOURS_STUDIED":"19"},{"PARENTAL_INVOLVEMENT":"Medium","HOURS_STUDIED":"19"},{"PARENTAL_INVOLVEMENT":"Medium","HOURS_STUDIED":"29"},{"PARENTAL_INVOLVEMENT":"Low","HOURS_STUDIED":"25"},{"PARENTAL_INVOLVEMENT":"Medium","HOURS_STUDIED":"17"},{"PARENTAL_INVOLVEMENT":"Medium","HOURS_STUDIED":"23"}]</script><script type="application/json" id="ch-1-state">{"type":"grouped-bar","xField":"PARENTAL_INVOLVEMENT","yFields":["HOURS_STUDIED"],"colorField":null,"aggregate":"sum","sortX":"none","timeResolution":"none","limit":0,"xAxisLabelEnabled":true,"xAxisLabel":"PARENTAL_INVOLVEMENT","yAxisLabelEnabled":true,"yAxisLabel":"HOURS_STUDIED"}</script></div></div>
+</div></div>
+</div>
+<div class="cell cell-python" data-index="3" data-collapse-state="expanded">
+  <div class="cell-header"><span class="cell-badge"><svg class="cell-icon" viewBox="0 0 16 16" fill="#5d6a85"><use href="#icon-lang-python"/></svg>Python</span><span class="cell-name">Connect Python to Snowfllake</span><span class="cell-counter">[3]</span></div>
+  <div class="cell-input cell-status-success"><div class="cell-source"><pre><code class="language-python">
+<span class="tok-keyword tok-definitionKeyword">from</span> <span class="tok-variableName">snowflake</span><span class="tok-operator">.</span><span class="tok-variableName">snowpark</span><span class="tok-operator">.</span><span class="tok-variableName">context</span> <span class="tok-keyword">import</span> <span class="tok-variableName">get_active_session</span>
+<span class="tok-keyword">import</span> <span class="tok-variableName">pandas</span> <span class="tok-keyword">as</span> <span class="tok-variableName">pd</span>
+<span class="tok-keyword">import</span> <span class="tok-variableName">numpy</span> <span class="tok-keyword">as</span> <span class="tok-variableName">np</span>
+
+<span class="tok-comment"># Get the active Snowflake session</span>
+
+<span class="tok-variableName">session</span> <span class="tok-operator">=</span> <span class="tok-variableName tok-functionName">get_active_session</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span>
+
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Snowflake connection successful!&quot;</span><span class="tok-punctuation">)</span>
+
+<span class="tok-comment"># Load our Kaggle dataset</span>
+<span class="tok-variableName">df</span> <span class="tok-operator">=</span> <span class="tok-variableName">session</span><span class="tok-operator">.</span><span class="tok-propertyName">table</span><span class="tok-punctuation">(</span>
+    <span class="tok-string">&quot;STUDENT_ML_DB.PUBLIC.STUDENT_PERFORMANCE&quot;</span>
+<span class="tok-punctuation">)</span><span class="tok-operator">.</span><span class="tok-propertyName">to_pandas</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span>
+
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Dataset loaded successfully!&quot;</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Dataset shape:&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">df</span><span class="tok-operator">.</span><span class="tok-propertyName">shape</span><span class="tok-punctuation">)</span>
+</code></pre></div></div>
+  <div class="cell-outputs"><pre class="output-text">Snowflake connection successful!
+Dataset loaded successfully!
+Dataset shape: (6607, 20)
+</pre></div>
+</div>
+<div class="cell cell-python" data-index="4" data-collapse-state="expanded">
+  <div class="cell-header"><span class="cell-badge"><svg class="cell-icon" viewBox="0 0 16 16" fill="#5d6a85"><use href="#icon-lang-python"/></svg>Python</span><span class="cell-name">Clean and prepare the dataset</span><span class="cell-counter">[4]</span></div>
+  <div class="cell-input cell-status-success"><div class="cell-source"><pre><code class="language-python">
+<span class="tok-comment"># Standardize column names</span>
+<span class="tok-variableName">df</span><span class="tok-operator">.</span><span class="tok-propertyName">columns</span> <span class="tok-operator">=</span> <span class="tok-variableName">df</span><span class="tok-operator">.</span><span class="tok-propertyName">columns</span><span class="tok-operator">.</span><span class="tok-propertyName">str</span><span class="tok-operator">.</span><span class="tok-propertyName">upper</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span><span class="tok-operator">.</span><span class="tok-propertyName">str</span><span class="tok-operator">.</span><span class="tok-propertyName">strip</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span>
+
+<span class="tok-comment"># Remove duplicate records</span>
+<span class="tok-variableName">df</span> <span class="tok-operator">=</span> <span class="tok-variableName">df</span><span class="tok-operator">.</span><span class="tok-propertyName">drop_duplicates</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span>
+
+<span class="tok-comment"># Separate features and target</span>
+<span class="tok-variableName">X</span> <span class="tok-operator">=</span> <span class="tok-variableName">df</span><span class="tok-operator">.</span><span class="tok-propertyName">drop</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;EXAM_SCORE&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">axis</span><span class="tok-operator">=</span><span class="tok-number">1</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName">y</span> <span class="tok-operator">=</span> <span class="tok-variableName">df</span><span class="tok-punctuation">[</span><span class="tok-string">&quot;EXAM_SCORE&quot;</span><span class="tok-punctuation">]</span>
+
+<span class="tok-comment"># Identify numerical and categorical columns</span>
+<span class="tok-variableName">numeric_features</span> <span class="tok-operator">=</span> <span class="tok-variableName">X</span><span class="tok-operator">.</span><span class="tok-propertyName">select_dtypes</span><span class="tok-punctuation">(</span><span class="tok-variableName">include</span><span class="tok-operator">=</span><span class="tok-punctuation">[</span><span class="tok-string">&quot;number&quot;</span><span class="tok-punctuation">]</span><span class="tok-punctuation">)</span><span class="tok-operator">.</span><span class="tok-propertyName">columns</span><span class="tok-operator">.</span><span class="tok-propertyName">tolist</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName">categorical_features</span> <span class="tok-operator">=</span> <span class="tok-variableName">X</span><span class="tok-operator">.</span><span class="tok-propertyName">select_dtypes</span><span class="tok-punctuation">(</span><span class="tok-variableName">exclude</span><span class="tok-operator">=</span><span class="tok-punctuation">[</span><span class="tok-string">&quot;number&quot;</span><span class="tok-punctuation">]</span><span class="tok-punctuation">)</span><span class="tok-operator">.</span><span class="tok-propertyName">columns</span><span class="tok-operator">.</span><span class="tok-propertyName">tolist</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span>
+
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Numerical Features:&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">numeric_features</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Categorical Features:&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">categorical_features</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Target Variable: EXAM_SCORE&quot;</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Dataset Shape:&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">X</span><span class="tok-operator">.</span><span class="tok-propertyName">shape</span><span class="tok-punctuation">)</span>
+</code></pre></div></div>
+  <div class="cell-outputs"><pre class="output-text">Numerical Features: [&#x27;HOURS_STUDIED&#x27;, &#x27;ATTENDANCE&#x27;, &#x27;SLEEP_HOURS&#x27;, &#x27;PREVIOUS_SCORES&#x27;, &#x27;TUTORING_SESSIONS&#x27;, &#x27;PHYSICAL_ACTIVITY&#x27;]
+Categorical Features: [&#x27;PARENTAL_INVOLVEMENT&#x27;, &#x27;ACCESS_TO_RESOURCES&#x27;, &#x27;EXTRACURRICULAR_ACTIVITIES&#x27;, &#x27;MOTIVATION_LEVEL&#x27;, &#x27;INTERNET_ACCESS&#x27;, &#x27;FAMILY_INCOME&#x27;, &#x27;TEACHER_QUALITY&#x27;, &#x27;SCHOOL_TYPE&#x27;, &#x27;PEER_INFLUENCE&#x27;, &#x27;LEARNING_DISABILITIES&#x27;, &#x27;PARENTAL_EDUCATION_LEVEL&#x27;, &#x27;DISTANCE_FROM_HOME&#x27;, &#x27;GENDER&#x27;]
+Target Variable: EXAM_SCORE
+Dataset Shape: (6607, 19)
+</pre></div>
+</div>
+<div class="cell cell-python" data-index="5" data-collapse-state="expanded">
+  <div class="cell-header"><span class="cell-badge"><svg class="cell-icon" viewBox="0 0 16 16" fill="#5d6a85"><use href="#icon-lang-python"/></svg>Python</span><span class="cell-name">Build preprocessing pipeline</span><span class="cell-counter">[5]</span></div>
+  <div class="cell-input cell-status-success"><div class="cell-source"><pre><code class="language-python">
+<span class="tok-keyword tok-definitionKeyword">from</span> <span class="tok-variableName">sklearn</span><span class="tok-operator">.</span><span class="tok-variableName">compose</span> <span class="tok-keyword">import</span> <span class="tok-variableName">ColumnTransformer</span>
+<span class="tok-keyword tok-definitionKeyword">from</span> <span class="tok-variableName">sklearn</span><span class="tok-operator">.</span><span class="tok-variableName">pipeline</span> <span class="tok-keyword">import</span> <span class="tok-variableName">Pipeline</span>
+<span class="tok-keyword tok-definitionKeyword">from</span> <span class="tok-variableName">sklearn</span><span class="tok-operator">.</span><span class="tok-variableName">impute</span> <span class="tok-keyword">import</span> <span class="tok-variableName">SimpleImputer</span>
+<span class="tok-keyword tok-definitionKeyword">from</span> <span class="tok-variableName">sklearn</span><span class="tok-operator">.</span><span class="tok-variableName">preprocessing</span> <span class="tok-keyword">import</span> <span class="tok-variableName">StandardScaler</span><span class="tok-punctuation">,</span> <span class="tok-variableName">OneHotEncoder</span>
+
+<span class="tok-variableName">numeric_pipeline</span> <span class="tok-operator">=</span> <span class="tok-variableName tok-functionName">Pipeline</span><span class="tok-punctuation">(</span><span class="tok-punctuation">[</span>
+    <span class="tok-punctuation">(</span><span class="tok-string">&quot;imputer&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName tok-functionName">SimpleImputer</span><span class="tok-punctuation">(</span><span class="tok-variableName">strategy</span><span class="tok-operator">=</span><span class="tok-string">&quot;median&quot;</span><span class="tok-punctuation">)</span><span class="tok-punctuation">)</span><span class="tok-punctuation">,</span>
+    <span class="tok-punctuation">(</span><span class="tok-string">&quot;scaler&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName tok-functionName">StandardScaler</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span><span class="tok-punctuation">)</span>
+<span class="tok-punctuation">]</span><span class="tok-punctuation">)</span>
+
+<span class="tok-variableName">categorical_pipeline</span> <span class="tok-operator">=</span> <span class="tok-variableName tok-functionName">Pipeline</span><span class="tok-punctuation">(</span><span class="tok-punctuation">[</span>
+    <span class="tok-punctuation">(</span><span class="tok-string">&quot;imputer&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName tok-functionName">SimpleImputer</span><span class="tok-punctuation">(</span><span class="tok-variableName">strategy</span><span class="tok-operator">=</span><span class="tok-string">&quot;most_frequent&quot;</span><span class="tok-punctuation">)</span><span class="tok-punctuation">)</span><span class="tok-punctuation">,</span>
+    <span class="tok-punctuation">(</span><span class="tok-string">&quot;encoder&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName tok-functionName">OneHotEncoder</span><span class="tok-punctuation">(</span><span class="tok-variableName">handle_unknown</span><span class="tok-operator">=</span><span class="tok-string">&quot;ignore&quot;</span><span class="tok-punctuation">)</span><span class="tok-punctuation">)</span>
+<span class="tok-punctuation">]</span><span class="tok-punctuation">)</span>
+
+<span class="tok-variableName">preprocessor</span> <span class="tok-operator">=</span> <span class="tok-variableName tok-functionName">ColumnTransformer</span><span class="tok-punctuation">(</span><span class="tok-punctuation">[</span>
+    <span class="tok-punctuation">(</span><span class="tok-string">&quot;numeric&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">numeric_pipeline</span><span class="tok-punctuation">,</span> <span class="tok-variableName">numeric_features</span><span class="tok-punctuation">)</span><span class="tok-punctuation">,</span>
+    <span class="tok-punctuation">(</span><span class="tok-string">&quot;categorical&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">categorical_pipeline</span><span class="tok-punctuation">,</span> <span class="tok-variableName">categorical_features</span><span class="tok-punctuation">)</span>
+<span class="tok-punctuation">]</span><span class="tok-punctuation">)</span>
+
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Preprocessing pipeline created successfully!&quot;</span><span class="tok-punctuation">)</span>
+</code></pre></div></div>
+  <div class="cell-outputs"><pre class="output-text">Preprocessing pipeline created successfully!
+</pre></div>
+</div>
+<div class="cell cell-python" data-index="6" data-collapse-state="expanded">
+  <div class="cell-header"><span class="cell-badge"><svg class="cell-icon" viewBox="0 0 16 16" fill="#5d6a85"><use href="#icon-lang-python"/></svg>Python</span><span class="cell-name">Model training and evaluation</span><span class="cell-counter">[6]</span></div>
+  <div class="cell-input cell-status-success"><div class="cell-source"><pre><code class="language-python">
+<span class="tok-keyword tok-definitionKeyword">from</span> <span class="tok-variableName">sklearn</span><span class="tok-operator">.</span><span class="tok-variableName">model_selection</span> <span class="tok-keyword">import</span> <span class="tok-variableName">train_test_split</span>
+<span class="tok-keyword tok-definitionKeyword">from</span> <span class="tok-variableName">sklearn</span><span class="tok-operator">.</span><span class="tok-variableName">linear_model</span> <span class="tok-keyword">import</span> <span class="tok-variableName">LinearRegression</span>
+<span class="tok-keyword tok-definitionKeyword">from</span> <span class="tok-variableName">sklearn</span><span class="tok-operator">.</span><span class="tok-variableName">tree</span> <span class="tok-keyword">import</span> <span class="tok-variableName">DecisionTreeRegressor</span>
+<span class="tok-keyword tok-definitionKeyword">from</span> <span class="tok-variableName">sklearn</span><span class="tok-operator">.</span><span class="tok-variableName">ensemble</span> <span class="tok-keyword">import</span> <span class="tok-variableName">RandomForestRegressor</span><span class="tok-punctuation">,</span> <span class="tok-variableName">GradientBoostingRegressor</span>
+<span class="tok-keyword tok-definitionKeyword">from</span> <span class="tok-variableName">sklearn</span><span class="tok-operator">.</span><span class="tok-variableName">metrics</span> <span class="tok-keyword">import</span> <span class="tok-variableName">mean_absolute_error</span><span class="tok-punctuation">,</span> <span class="tok-variableName">mean_squared_error</span><span class="tok-punctuation">,</span> <span class="tok-variableName">r2_score</span>
+<span class="tok-keyword">import</span> <span class="tok-variableName">numpy</span> <span class="tok-keyword">as</span> <span class="tok-variableName">np</span>
+<span class="tok-keyword">import</span> <span class="tok-variableName">pandas</span> <span class="tok-keyword">as</span> <span class="tok-variableName">pd</span>
+
+<span class="tok-comment"># Split dataset</span>
+<span class="tok-variableName">X_train</span><span class="tok-punctuation">,</span> <span class="tok-variableName">X_test</span><span class="tok-punctuation">,</span> <span class="tok-variableName">y_train</span><span class="tok-punctuation">,</span> <span class="tok-variableName">y_test</span> <span class="tok-operator">=</span> <span class="tok-variableName tok-functionName">train_test_split</span><span class="tok-punctuation">(</span>
+    <span class="tok-variableName">X</span><span class="tok-punctuation">,</span> <span class="tok-variableName">y</span><span class="tok-punctuation">,</span> <span class="tok-variableName">test_size</span><span class="tok-operator">=</span><span class="tok-number">0.2</span><span class="tok-punctuation">,</span> <span class="tok-variableName">random_state</span><span class="tok-operator">=</span><span class="tok-number">42</span>
+<span class="tok-punctuation">)</span>
+
+<span class="tok-comment"># Define models</span>
+<span class="tok-variableName">models</span> <span class="tok-operator">=</span> <span class="tok-punctuation">{</span>
+    <span class="tok-string">&quot;Linear Regression&quot;</span>: <span class="tok-variableName tok-functionName">LinearRegression</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span><span class="tok-punctuation">,</span>
+    <span class="tok-string">&quot;Decision Tree&quot;</span>: <span class="tok-variableName tok-functionName">DecisionTreeRegressor</span><span class="tok-punctuation">(</span><span class="tok-variableName">random_state</span><span class="tok-operator">=</span><span class="tok-number">42</span><span class="tok-punctuation">)</span><span class="tok-punctuation">,</span>
+    <span class="tok-string">&quot;Random Forest&quot;</span>: <span class="tok-variableName tok-functionName">RandomForestRegressor</span><span class="tok-punctuation">(</span><span class="tok-variableName">n_estimators</span><span class="tok-operator">=</span><span class="tok-number">100</span><span class="tok-punctuation">,</span> <span class="tok-variableName">random_state</span><span class="tok-operator">=</span><span class="tok-number">42</span><span class="tok-punctuation">,</span> <span class="tok-variableName">n_jobs</span><span class="tok-operator">=</span><span class="tok-operator">-</span><span class="tok-number">1</span><span class="tok-punctuation">)</span><span class="tok-punctuation">,</span>
+    <span class="tok-string">&quot;Gradient Boosting&quot;</span>: <span class="tok-variableName tok-functionName">GradientBoostingRegressor</span><span class="tok-punctuation">(</span><span class="tok-variableName">random_state</span><span class="tok-operator">=</span><span class="tok-number">42</span><span class="tok-punctuation">)</span>
+<span class="tok-punctuation">}</span>
+
+<span class="tok-variableName">results</span> <span class="tok-operator">=</span> <span class="tok-punctuation">[</span><span class="tok-punctuation">]</span>
+<span class="tok-variableName">trained_models</span> <span class="tok-operator">=</span> <span class="tok-punctuation">{</span><span class="tok-punctuation">}</span>
+
+<span class="tok-keyword">for</span> <span class="tok-variableName">name</span><span class="tok-punctuation">,</span> <span class="tok-variableName">algorithm</span> <span class="tok-keyword">in</span> <span class="tok-variableName">models</span><span class="tok-operator">.</span><span class="tok-propertyName">items</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span>:
+
+    <span class="tok-variableName">pipeline</span> <span class="tok-operator">=</span> <span class="tok-variableName tok-functionName">Pipeline</span><span class="tok-punctuation">(</span><span class="tok-punctuation">[</span>
+        <span class="tok-punctuation">(</span><span class="tok-string">&quot;preprocessing&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">preprocessor</span><span class="tok-punctuation">)</span><span class="tok-punctuation">,</span>
+        <span class="tok-punctuation">(</span><span class="tok-string">&quot;model&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">algorithm</span><span class="tok-punctuation">)</span>
+    <span class="tok-punctuation">]</span><span class="tok-punctuation">)</span>
+
+    <span class="tok-variableName">pipeline</span><span class="tok-operator">.</span><span class="tok-propertyName">fit</span><span class="tok-punctuation">(</span><span class="tok-variableName">X_train</span><span class="tok-punctuation">,</span> <span class="tok-variableName">y_train</span><span class="tok-punctuation">)</span>
+
+    <span class="tok-variableName">predictions</span> <span class="tok-operator">=</span> <span class="tok-variableName">pipeline</span><span class="tok-operator">.</span><span class="tok-propertyName">predict</span><span class="tok-punctuation">(</span><span class="tok-variableName">X_test</span><span class="tok-punctuation">)</span>
+
+    <span class="tok-variableName">mae</span> <span class="tok-operator">=</span> <span class="tok-variableName tok-functionName">mean_absolute_error</span><span class="tok-punctuation">(</span><span class="tok-variableName">y_test</span><span class="tok-punctuation">,</span> <span class="tok-variableName">predictions</span><span class="tok-punctuation">)</span>
+    <span class="tok-variableName">mse</span> <span class="tok-operator">=</span> <span class="tok-variableName tok-functionName">mean_squared_error</span><span class="tok-punctuation">(</span><span class="tok-variableName">y_test</span><span class="tok-punctuation">,</span> <span class="tok-variableName">predictions</span><span class="tok-punctuation">)</span>
+    <span class="tok-variableName">rmse</span> <span class="tok-operator">=</span> <span class="tok-variableName">np</span><span class="tok-operator">.</span><span class="tok-propertyName">sqrt</span><span class="tok-punctuation">(</span><span class="tok-variableName">mse</span><span class="tok-punctuation">)</span>
+    <span class="tok-variableName">r2</span> <span class="tok-operator">=</span> <span class="tok-variableName tok-functionName">r2_score</span><span class="tok-punctuation">(</span><span class="tok-variableName">y_test</span><span class="tok-punctuation">,</span> <span class="tok-variableName">predictions</span><span class="tok-punctuation">)</span>
+
+    <span class="tok-variableName">results</span><span class="tok-operator">.</span><span class="tok-propertyName">append</span><span class="tok-punctuation">(</span><span class="tok-punctuation">{</span>
+        <span class="tok-string">&quot;Model&quot;</span>: <span class="tok-variableName">name</span><span class="tok-punctuation">,</span>
+        <span class="tok-string">&quot;MAE&quot;</span>: <span class="tok-variableName tok-functionName">round</span><span class="tok-punctuation">(</span><span class="tok-variableName">mae</span><span class="tok-punctuation">,</span> <span class="tok-number">3</span><span class="tok-punctuation">)</span><span class="tok-punctuation">,</span>
+        <span class="tok-string">&quot;MSE&quot;</span>: <span class="tok-variableName tok-functionName">round</span><span class="tok-punctuation">(</span><span class="tok-variableName">mse</span><span class="tok-punctuation">,</span> <span class="tok-number">3</span><span class="tok-punctuation">)</span><span class="tok-punctuation">,</span>
+        <span class="tok-string">&quot;RMSE&quot;</span>: <span class="tok-variableName tok-functionName">round</span><span class="tok-punctuation">(</span><span class="tok-variableName">rmse</span><span class="tok-punctuation">,</span> <span class="tok-number">3</span><span class="tok-punctuation">)</span><span class="tok-punctuation">,</span>
+        <span class="tok-string">&quot;R2 Score&quot;</span>: <span class="tok-variableName tok-functionName">round</span><span class="tok-punctuation">(</span><span class="tok-variableName">r2</span><span class="tok-punctuation">,</span> <span class="tok-number">4</span><span class="tok-punctuation">)</span>
+    <span class="tok-punctuation">}</span><span class="tok-punctuation">)</span>
+
+    <span class="tok-variableName">trained_models</span><span class="tok-punctuation">[</span><span class="tok-variableName">name</span><span class="tok-punctuation">]</span> <span class="tok-operator">=</span> <span class="tok-variableName">pipeline</span>
+
+<span class="tok-variableName">results_df</span> <span class="tok-operator">=</span> <span class="tok-variableName">pd</span><span class="tok-operator">.</span><span class="tok-propertyName">DataFrame</span><span class="tok-punctuation">(</span><span class="tok-variableName">results</span><span class="tok-punctuation">)</span><span class="tok-operator">.</span><span class="tok-propertyName">sort_values</span><span class="tok-punctuation">(</span>
+    <span class="tok-variableName">by</span><span class="tok-operator">=</span><span class="tok-string">&quot;R2 Score&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">ascending</span><span class="tok-operator">=</span><span class="tok-bool">False</span>
+<span class="tok-punctuation">)</span>
+
+<span class="tok-variableName tok-functionName">display</span><span class="tok-punctuation">(</span><span class="tok-variableName">results_df</span><span class="tok-punctuation">)</span>
+
+<span class="tok-variableName">best_model_name</span> <span class="tok-operator">=</span> <span class="tok-variableName">results_df</span><span class="tok-operator">.</span><span class="tok-propertyName">iloc</span><span class="tok-punctuation">[</span><span class="tok-number">0</span><span class="tok-punctuation">]</span><span class="tok-punctuation">[</span><span class="tok-string">&quot;Model&quot;</span><span class="tok-punctuation">]</span>
+<span class="tok-variableName">best_model</span> <span class="tok-operator">=</span> <span class="tok-variableName">trained_models</span><span class="tok-punctuation">[</span><span class="tok-variableName">best_model_name</span><span class="tok-punctuation">]</span>
+
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Best Model:&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">best_model_name</span><span class="tok-punctuation">)</span>
+</code></pre></div></div>
+  <div class="cell-outputs cell-outputs-no-top-border"><div class="rv-container" id="res-0">
+  <div class="rv-tabs">
+    <button class="rv-tab rv-tab-active" data-target="res-0-table" onclick="switchTab(this)">Table</button>
+    <button class="rv-tab" data-target="res-0-chart" onclick="switchTab(this)">Chart</button>
+  </div>
+  <div class="rv-panel" id="res-0-table"><div class="dg-container">
+  <div class="dg-toolbar">
+    <span class="dg-row-count" data-original="4 rows">4 rows</span>
+    <div class="dg-toolbar-actions">
+      <div class="dg-search" onmouseenter="dgSearchHover(this,true)" onmouseleave="dgSearchHover(this,false)">
+        <svg class="dg-search-icon" viewBox="0 0 16 16" fill="currentColor"><use href="#icon-search"/></svg>
+        <input class="dg-search-input" type="text" placeholder="Search results" oninput="dgSearchTable(this)" onfocus="dgSearchFocus(this,true)" onblur="dgSearchFocus(this,false)" onkeydown="if(event.key==='Escape'){dgSearchClear(this)}">
+        <button class="dg-search-clear" onclick="dgSearchClear(this)" title="Clear search" hidden>
+          <svg viewBox="0 0 16 16" fill="currentColor"><use href="#icon-clear-fill"/></svg>
+        </button>
+      </div>
+      <div class="dg-colsel-wrapper">
+        <button class="dg-colsel-btn" onclick="dgToggleColSel(this)" title="Column selection">
+          <svg viewBox="0 0 16 16" fill="currentColor"><use href="#icon-col-filter"/></svg>
+        </button>
+        <div class="dg-colsel-popover" hidden>
+          <div class="dg-colsel-search">
+            <svg class="dg-colsel-search-icon" viewBox="0 0 16 16" fill="currentColor"><use href="#icon-search"/></svg>
+            <input class="dg-colsel-search-input" type="text" placeholder="Search" oninput="dgColSelSearch(this)">
+          </div>
+          <label class="dg-colsel-item dg-colsel-all"><input type="checkbox" checked onchange="dgToggleAllCols(this)"><span class="dg-colsel-label">Select all</span></label>
+          <div class="dg-colsel-sep"></div>
+          <div class="dg-colsel-list"><label class="dg-colsel-item"><input type="checkbox" checked data-col="0" onchange="dgToggleCol(this)"><span class="dg-colsel-label">Model</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="1" onchange="dgToggleCol(this)"><span class="dg-colsel-label">MAE</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="2" onchange="dgToggleCol(this)"><span class="dg-colsel-label">MSE</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="3" onchange="dgToggleCol(this)"><span class="dg-colsel-label">RMSE</span></label><label class="dg-colsel-item"><input type="checkbox" checked data-col="4" onchange="dgToggleCol(this)"><span class="dg-colsel-label">R2 Score</span></label></div>
+          <div class="dg-colsel-empty" hidden></div>
+          <div class="dg-colsel-sep"></div>
+          <button class="dg-colsel-apply" onclick="dgColSelApply(this)">Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dg-scroll" style="max-height:148px">
+    <table class="dg-table">
+      <thead>
+        <tr><th class="dg-row-num"></th><th data-col-type="nominal"><div class="dg-col-header"><span class="dg-col-name">Model</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,1)">&#8942;</button></div></th><th data-col-type="quantitative"><div class="dg-col-header"><span class="dg-col-name">MAE</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,2)">&#8942;</button></div></th><th data-col-type="quantitative"><div class="dg-col-header"><span class="dg-col-name">MSE</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,3)">&#8942;</button></div></th><th data-col-type="quantitative"><div class="dg-col-header"><span class="dg-col-name">RMSE</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,4)">&#8942;</button></div></th><th data-col-type="quantitative"><div class="dg-col-header"><span class="dg-col-name">R2 Score</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,5)">&#8942;</button></div></th></tr>
+        <tr class="dg-stats-row" hidden><th class="dg-row-num"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th><th class="dg-stats-th"></th></tr>
+      </thead>
+      <tbody><tr><td class="dg-row-num">1</td><td><div class="dg-cell" data-raw="Linear Regression">Linear Regression</div></td><td><div class="dg-cell" data-raw="0.45">0.45</div></td><td><div class="dg-cell" data-raw="3.252">3.252</div></td><td><div class="dg-cell" data-raw="1.803">1.803</div></td><td><div class="dg-cell" data-raw="0.7699">0.7699</div></td></tr><tr><td class="dg-row-num">2</td><td><div class="dg-cell" data-raw="Gradient Boosting">Gradient Boosting</div></td><td><div class="dg-cell" data-raw="0.784">0.784</div></td><td><div class="dg-cell" data-raw="3.722">3.722</div></td><td><div class="dg-cell" data-raw="1.929">1.929</div></td><td><div class="dg-cell" data-raw="0.7367">0.7367</div></td></tr><tr><td class="dg-row-num">3</td><td><div class="dg-cell" data-raw="Random Forest">Random Forest</div></td><td><div class="dg-cell" data-raw="1.084">1.084</div></td><td><div class="dg-cell" data-raw="4.657">4.657</div></td><td><div class="dg-cell" data-raw="2.158">2.158</div></td><td><div class="dg-cell" data-raw="0.6705">0.6705</div></td></tr><tr><td class="dg-row-num">4</td><td><div class="dg-cell" data-raw="Decision Tree">Decision Tree</div></td><td><div class="dg-cell" data-raw="1.639">1.639</div></td><td><div class="dg-cell" data-raw="9.902">9.902</div></td><td><div class="dg-cell" data-raw="3.147">3.147</div></td><td><div class="dg-cell" data-raw="0.2994">0.2994</div></td></tr></tbody>
+    </table>
+    <div class="dg-search-empty" hidden></div>
+  </div>
+</div></div>
+  <div class="rv-panel rv-panel-hidden" id="res-0-chart"><div class="ch-layout" id="ch-0"><script type="application/json" id="ch-0-cols">[{"name":"Model","type":"nominal"},{"name":"MAE","type":"quantitative"}]</script><script type="application/json" id="ch-0-vals">[{"Model":"Linear Regression","MAE":"0.45"},{"Model":"Gradient Boosting","MAE":"0.784"},{"Model":"Random Forest","MAE":"1.084"},{"Model":"Decision Tree","MAE":"1.639"}]</script><script type="application/json" id="ch-0-state">{"type":"grouped-bar","xField":"Model","yFields":["MAE"],"colorField":null,"aggregate":"sum","sortX":"none","timeResolution":"none","limit":0,"xAxisLabelEnabled":true,"xAxisLabel":"Model","yAxisLabelEnabled":true,"yAxisLabel":"MAE"}</script></div></div>
+</div>
+<pre class="output-text">Best Model: Linear Regression
+</pre></div>
+</div>
+<div class="cell cell-python" data-index="7" data-collapse-state="expanded">
+  <div class="cell-header"><span class="cell-badge"><svg class="cell-icon" viewBox="0 0 16 16" fill="#5d6a85"><use href="#icon-lang-python"/></svg>Python</span><span class="cell-name">Visualize model performance</span><span class="cell-counter">[7]</span></div>
+  <div class="cell-input cell-status-success"><div class="cell-source"><pre><code class="language-python">
+<span class="tok-keyword">import</span> <span class="tok-variableName">matplotlib</span><span class="tok-operator">.</span><span class="tok-variableName">pyplot</span> <span class="tok-keyword">as</span> <span class="tok-variableName">plt</span>
+
+<span class="tok-variableName">plt</span><span class="tok-operator">.</span><span class="tok-propertyName">figure</span><span class="tok-punctuation">(</span><span class="tok-variableName">figsize</span><span class="tok-operator">=</span><span class="tok-punctuation">(</span><span class="tok-number">9</span><span class="tok-punctuation">,</span> <span class="tok-number">5</span><span class="tok-punctuation">)</span><span class="tok-punctuation">)</span>
+
+<span class="tok-variableName">plt</span><span class="tok-operator">.</span><span class="tok-propertyName">bar</span><span class="tok-punctuation">(</span><span class="tok-variableName">results_df</span><span class="tok-punctuation">[</span><span class="tok-string">&quot;Model&quot;</span><span class="tok-punctuation">]</span><span class="tok-punctuation">,</span> <span class="tok-variableName">results_df</span><span class="tok-punctuation">[</span><span class="tok-string">&quot;R2 Score&quot;</span><span class="tok-punctuation">]</span><span class="tok-punctuation">)</span>
+
+<span class="tok-variableName">plt</span><span class="tok-operator">.</span><span class="tok-propertyName">xlabel</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Machine Learning Models&quot;</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName">plt</span><span class="tok-operator">.</span><span class="tok-propertyName">ylabel</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;R2 Score&quot;</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName">plt</span><span class="tok-operator">.</span><span class="tok-propertyName">title</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Model Performance Comparison&quot;</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName">plt</span><span class="tok-operator">.</span><span class="tok-propertyName">xticks</span><span class="tok-punctuation">(</span><span class="tok-variableName">rotation</span><span class="tok-operator">=</span><span class="tok-number">20</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName">plt</span><span class="tok-operator">.</span><span class="tok-propertyName">tight_layout</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName">plt</span><span class="tok-operator">.</span><span class="tok-propertyName">show</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span>
+</code></pre></div></div>
+  <div class="cell-outputs"><div class="output-image"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA3oAAAHqCAYAAABSqjwSAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90bGliIHZlcnNpb24zLjExLjIsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvgI3uAAAAAAlwSFlzAAAPYQAAD2EBqD+naQAAdEdJREFUeJzt3Xd4VEXj9vE7hRQghSSQAAldepMOIkWKgHRBRDqi2KUpIGBBBRUVBRV4EAFBRBAUQq+hSJMmTZoQCCXUkBBIQsq8f/Byfq4JGDDJhuX7ua5ceubMnJ3Z7Ia995wz42SMMQIAAAAAOAxne3cAAAAAAJCxCHoAAAAA4GAIegAAAADgYAh6AAAAAOBgCHoAAAAA4GAIegAAAADgYAh6AAAAAOBgCHoAAAAA4GAIegAAAADgYAh6AHCfCgsLk5OTk5YtW3bXbWfOnCknJycdPHgwE3p2b5KTkzV48GCFhITI2dlZDRo0sHeX4CBuvVdWrVpl764AQJYh6AHAf7Bo0SI5OTnJyclJU6ZMSbNOly5drDrx8fFZ3MP/5u/jc3JykouLi/Lmzas2bdpox44dGfpYU6dO1aeffqrZs2crOTlZYWFhGXr8B9WFCxc0fPhwVa5cWd7e3sqdO7fKli2rbt26acOGDfbuHgAgkxD0ACAD5MqVS9OmTUtVHhMTo19++UW5cuXK+k5loKlTp8oYo/j4eC1atEhHjx5VvXr1dODAgQx7jHXr1qlIkSJ65JFH5OTklGHHfZBt27ZN5cuX16JFizRy5EidOHFCFy5c0LRp05SYmKh69eopMjLS3t3MdA0aNJAxRo0bN7Z3VwAgyxD0ACADtG/fXhs3btTRo0dtymfPni1jjFq2bGmnnmWsHDlyqGbNmho/fryuX7+uSZMmZdixL168KE9Pzww73oMuKipKrVu3VlBQkH777Te1bt1aefLkkaenp2rUqKHZs2fr66+/lrMzHwUAwBHx1x0AMkCLFi2UL18+TZ8+3aZ86tSpatu2rXx9fdNst2/fPrVr105+fn7y8PBQ+fLlNW7cOBljbOpt2bJFjz76qDw9PRUcHKxPPvnktn05e/asnn/+eQUHB8vNzU2FCxfWkCFDlJCQ8J/HeUvp0qUlSREREZIkY4wmTZqkKlWqyNPTU97e3nriiSe0Z88eq01SUpKcnJw0fPhwrVy5UtWqVZO7u7veeust617D/fv3W5eJzp49W5KUkJCgt99+WyVKlJCbm5sCAwPVo0cPnTp16l+P/dVXX+nXX3+Vk5OTNm/erFGjRqlgwYLy9vZW165dde3aNRlj9OGHHyo4OFienp5q1aqVzp8/bzPegwcP2lzCeut39emnnyolJcWqd+uxtmzZorFjx6pQoULy8PBQvXr1bJ6LW65cuaJBgwapRIkS8vDwUIkSJTR06FBdvXrVps6AAQNUtGhRubm5qUCBAnr55ZcVHR19x9/RpEmTdO7cOY0ePfq2Z5Rfeukl5cuXz9oODw9X165dlS9fPrm7u6tkyZIaOXKkEhMTU43xvzyffz/GBx98oIIFC8rT01MNGzbUzp07/9Nzv3nzZn3yyScqUqSInJ2dFR4enuY9evHx8Ro6dKhKlCghT09PFS1aVL1799aJEydsHv9unpP0/t4BICsQ9AAgA7i6uqpr1676/vvvrZB28OBBbdmyRT179kyzzYEDB1S7dm1FRUXpt99+05kzZ/Tiiy9q0KBBev311616e/bs0WOPPSZfX1/t3btXu3bt0o0bNzRu3LhUxzxz5oyqV6+uXbt2ad68ebp8+bJmzJihn376SU8++WSGjffQoUOSpJCQEEk3A8OAAQPUt29fRURE6MCBA8qXL58eeeQR/fnnnzZt//jjD02ePFmzZ8/Wn3/+qfr168sYo8cff1zlypWTMUbGGD399NOSbp4t/fLLLzVq1ChduHBBoaGh2rFjh2rVqpUqQPzz2A899JC174svvpCXl5f27dunVatWaeXKlXr99df1/vvvK1euXNqzZ482bNig7du36+WXX7Y5bunSpa1+GWN05swZDRo0SG+//bY+//zzVM/PV199pZSUFO3cuVN79uzR1atX1a5dOyUlJVl1rly5otq1a2vevHn68ssvde7cOa1YsUJ58uTR3LlzJd289PeRRx7R4sWLNWXKFF2+fFmhoaHauHGjmjRpYhM2/mnZsmXKkSOHGjVq9K+/T+nma6dWrVrat2+fli5dqvPnz+vdd9/VJ598ok6dOqWq/1+ez1s+/fRTubu7a8+ePfrjjz/k6uqqBg0a6PDhw/f83H/22Wcyxuj3339XaGioXF1d03zsN954Q1OmTLGe140bN6pBgwYaP378PT8n6fm9A0CWMQCAexYaGmokmblz55o9e/YYSWbVqlXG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WMeaM2eOyZcvn8mRI4fJnTu3GTBgAPde4L4UHx9vgoKCzIcffmh9SP37ZWmtW7c2nTt3tmnzww8/mNy5c1v3aNw6I7J7926bev98T0RERJj69eubMmXKmK5du6a61xW4Fzdu3DC//vqrefLJJ42vr6956qmnTGhoqE3oatOmjaldu7aZN2+e+frrr423t7fN3/Rx48aZvHnzpgpqTZs2NUFBQWb58uUmOjrarF271tSuXdsMHz48y8YHZIZXX33V5molY4zp3r27ad68eaq68+fPN6VLlzZOTk4mMDDQDBw40OYKJmQugh6QDosWLTL58uVL8xuoCxcumN69e5tGjRqZp59+2rz00kumVKlSpnbt2saYm8EuZ86c5urVq1abpKQkc+rUKZtL04DsKiUlxWzdutUsWrTI5vLJWxMO3e6b2blz5xpPT08TExNjlV27ds14eXnZ3KvaqVMns3z58swbAHAb7733npFkJkyYkOaHz9DQUJMzZ06b1/jy5cttztadP3/euLq6Wldu3BITE2N69uxpPDw8jCRTvnz5VPdeA9lBVFSUWbVqlTl69Gi66t+aW+Dvr/mVK1caFxcXExkZmWabv8+ujKzjZIwxWbugA5B9rV+/XtOnT9eZM2dUv359DRo0SK6urpo/f75eeOEFHT58WL6+voqKilJ8fPxtF/RcvXq1mjZtqoSEBCUnJysoKEj/+9//1LFjxyweEfDfHDhwQD169LDW9zp9+rQmTZqkbt26KTk5WRUrVpSnp6cqVKigyMhIRUVFqXz58vr000/l6emp/Pnz64MPPtBLL72kq1evKikpSQMGDFBMTIzmzZtn38HhgXf48GGVKlVKCxYsUOvWrVPtHz16tKZOnarDhw/blNesWVPlypXTd999J0lq1aqVfHx8NHPmzFTHSElJUWJiotzd3TNnEMA9SEhI0PXr1/XDDz/o7bfflp+fn8LDwzV58mT16tXrX9uXKVNGVapU0Q8//CDp5uu8UKFCGjRokPr165fJvUd6sWA68P+99dZb6t69u8qXL69nnnlGM2bM0FNPPSVJeuKJJ1SsWDHlzZtXOXPmVL58+RQcHKxy5cqlWhT9/PnzGjdunNq2bStXV1e5u7tr7969hDzcdxISEvTkk0/q8ccf15EjR3TkyBENHjxYvXv31p49e+Ti4qKwsDD16tVLDz/8sHr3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ePCgVWf37t3Gz8/PZor3n3/+2Ugy27ZtM8YY89tvvxknJydz4sQJm+M/9thj5rnnnrO2T58+bSZOnGgWLVrELJrIVuLj442vr68JCgqy+Zs9cuRIU7RoUWPMzUuSixUrlmoG2VdffdVIslnUGcgubs0O++yzz6a6ZDIiIsIUKVLEVK1a1QptVatWNT169DAdOnQwPj4+5qmnnjKhoaE274v169cbd3d307p1azNr1iwzatQoU6BAAbNr166sHBocEJOxIEOcOnVKY8aMUbNmzfT4449r/vz51r5ixYqpTp068vLy+tfjtG/fXh4eHqkWzX3ooYe0c+dOrVixQq6urhnefyAj3FqofObMmZIkZ2dnDR48WP3797fqLF++XLVr15aHh4e++uor1ahRQ6+99poGDhyovHnzSpLq1Kmj4sWL64cffrA5frdu3TR37lzduHFDklSgQAH17dtXTzzxhHLmzJlFowRuun79un788Ud1795dLVu21JQpU6x97u7ueuqpp+Tr62vzN7tnz54KDw/Xb7/9JhcXF40aNUpfffWVpkyZooSEBK1Zs0Y//fSTmjRpou3bt9tjWMAdlSlTRlWqVNG1a9cUGBhosy84OFhfffWVduzYodDQUElS0aJFtWjRIjVr1kwnT57UTz/9pJYtW8rV1VVXrlyRJD366KPasmWLvL299c033+jYsWMKCwtT5cqVs3h0cDj2Tpq4/7344ovGz8/PPP/882bWrFlm9OjRxsPDw2Yx8gkTJhg/Pz/r3ow76datm6lUqVIm9hjIHMnJyea9994zJUuWtMpWrVplXFxcrG9+P/30U5MrVy6TJ08e07VrV7N8+fI0l0l49913TZkyZWzKYmNjzYEDBzJ3EMD/t2fPHvPVV1+ZsWPHpnrdTZo0yfj6+prmzZub8ePHm88++8z4+fmZTz/91KqzYcMG4+zsnOry+gYNGpi+ffta2xMnTjS5c+c2kkypUqXM8uXLuXID2doXX3xhPD09rfV7/y4lJcUUKVLEus90zpw5xsnJyWzatMmm3vbt203jxo2zpL94cBH08J8dOXLExMfHW9tXr141zZo1swlrly9fNm5ubmbhwoXpOh6L2uJ+8sMPP5jixYsbV1dXU6BAAWvxWmNuhr+/rwW2devWNNeMNMaYadOmWfclHT161Hh7e5vw8PAsGwdw9uxZM3r0aFO2bFlTrFgx07VrV1O2bFnj4eFhXVpsjDHHjh2zmS0zJSXFvPHGG8bHx8eaWTklJcUULVrUfPTRRzaPMWXKFJMnTx6b+7Xj4+NtjgdkZ+fOnTOurq7mu+++S3N/jx49TPny5Y0xN/8NaNq0qfH19TXjxo0zoaGh5vXXXzcFCxY0e/bsycpu4wHEpZtIl4sXL2rYsGGqXr26atWqZXNJWYkSJeTu7q7jx4+rZ8+eCgkJUUpKiv744w/t3r1bkpQnTx61bNlSM2bM+NfHKlGihIoVK5ZZQwEy1PLly9WnTx998803SkhI0Lhx4+Th4WG91p2dndWlSxdru0aNGnrkkUf02muv6dSpU5KkxMREjR07VuPGjZMxRpJUvHhxXbhwwWYdSSCz/fHHHxo6dKjeeOMN/fXXX5oxY4Z27Nih4OBgvf/++1a9okWLKigoSLGxsRo5cqQKFSqkVatWKSkpSb/88oskycnJSV27dk31d79Dhw5KTk62uTTT3d1dQUFBWTNI4D/Kly+fmjZtetvPNLlz55az882P2M7OzlqwYIEGDRqkH3/8UaNHj1bOnDm1d+9eVahQISu7jQeRvZMmsr+IiAgTHBxs+vbta8LCwsx3331nfHx8zJQpU6w6u3fvNr6+vmbIkCHWdO8FChQwAwYMsOr88ssvxsPDw5o5E7jf/H1GtFtat25tevToYVM2cuRI4+/vb12qvHfvXiPJ7Nu3zxhz8z318MMPG09PT1O9enUTEBBg2rdvz1pIsLukpCQTFBSUanmPN954wxQoUMCmLCoqypQpU8a0bt3amvb98ccft1kD8vDhw2lOHc9MyLjfzZ492zg5Odms8WjMzfdQmTJlbD7/APbCGb0HSFJSkk6cOHHX7d555x21bdtWEydOVP369dW0aVPVqVNHw4YNU2JioiRp3Lhxatq0qUaPHq2AgABJN7/FmjVrlpKTkyVJLVq0UMOGDXX27NmMGxSQiYwxWrdunfr06aOgoCDlyJFDbdq0UVRUlFUnJiYm1URDzz//vC5duqSlS5dKksqXL6/KlStb3/4GBwdr+/btWrt2rd5++21t27ZN8+bNS3VjP5DVXFxc9Mwzz+iHH35QSkqKVX748GFVqlTJpu6sWbOUmJioX3/9VRUrVpR088zc6tWrrb/zDz30kJ566ilFRkbatPX09MzkkQCZq02bNvLy8rK5wunatWvq2bOnUlJSNGLECDv2DriJoPcAGTVqlFq3bp3mvvDwcD377LMqXbq02rRpYxPGNm/erIcfflgzZ85U06ZNVbFiRRUsWFA//fSTNZual5eXTp48aV129u233ypnzpy6ePGi1q1bJ0lyc3PTkiVLVLp06UweKfDf3PpCZMyYMXrttddUunRprV+/Xvv379eFCxfUp08fq265cuX022+/2bQPDAxUYGCgvv/+e6usW7duNh+enZ2dVbNmTbVs2VJFixbNglEB6dO9e3edOXNGK1euVFhYmNq3b68FCxaoWrVqunbtmlXP3d1dMTExio+PlyTt3r1bmzdvVt68eTV79myr3k8//aQWLVpk+TiAzOTh4aEOHTpoxowZOnr0qN5++22VKFFCxhht2rRJvr6+9u4iICdz65M5HN7BgwfVtm1bbdq0SX5+fpKkkSNHKjAwUJ999pl69uypKlWq6J133pGbm5s2bNggSapVq5Z27typxx9/XN26dVPr1q3l4eFhc+xjx46pSpUqKly4sNzc3HT16lXrPo0yZcpk7UCBexAbG6vY2Fj16tVLBw4c0MGDB+Xm5iYXFxerzsGDBzVq1CjNnDlThw4d0kMPPaTdu3erSpUqWr58uZo0aSJJunLlinW/UWRkpHx9fXX+/HmtXr1aHTt2ZIkQZHsVK1bUn3/+qfLly6tjx47y8fHRl19+qZSUFC1cuFBly5ZVbGysKlSoIA8PDxUvXlxbt27V5MmTVaxYMT300EOctYPDCwsLU8OGDZUvXz517txZL7zwAl9mI3ux64WjyHJnzpwx69ats7b79u1rnJyczBdffGGVHT582Dg7O5sNGzYYY4wZPny4CQwMTDWNcFRUlBk4cKC1ferUKTNt2jSzatWqNKeLB+xp7dq15vXXXze1a9c2pUuXNv3797f2bdy40eTOndvUrl3bfPjhh6lev3/88YepX7++KVCggHnjjTdMsWLFzIgRI6z9ffv2NX5+fuaHH34wa9euNY0bNzYvvPCCady4sXVfHnA/+eSTT0yuXLnMtWvXrLKYmBjTrFkz4+vra8LCwowxxly8eNFMmjTJ/PDDDyYqKspOvQXsIyUlheVAkK0R9BzMmjVrzNSpU2+7f9y4cSZ//vzWB9mNGzcaSWb16tU29R577DHz3HPPGWOMiYyMNH5+fqZZs2bm3LlzJjk52axZs8ZUrFjRTJ8+PdPGAmSEqKgo07x5c1O8eHHz+eefmz179pgLFy6YY8eOWXUSEhKMn5+fKVq0aKr2x48fN15eXubTTz+1Jlfp0aOHKVq0qDU5S0pKinnnnXdMkSJFTLly5cynn37KP/y4r50+fdo4OzubmTNn2pQnJiaaXr16mZIlS7IcAgBkc1y66WBGjBihiRMn6syZM8qRI0eq/RcuXFCBAgW0ePFiNW3aVNLN5Qx69+6tt956y6o3bdo09e/fX5GRkXJ3d9f27dvVs2dPHThwQO7u7ipWrJjGjBnDfRfI1owxql+/vgICAjRr1qxUlxz/3YsvvqiVK1fq6NGjNuUTJ07Up59+alPevHlzLVu2TBs2bFDdunUzrf+APTVt2lROTk5avnx5qn3GGDk5OdmhVwCA9GIyFgfTvXt3Xbx40Zrt75/y5s2rZs2a2UwS0bVrV5tZoyTpySefVEJCghYtWiRJqlatmvbt26eTJ08qPDxc+/fvJ+Qh21uyZIm2bt2qb7/99o4hT7r53vnrr78UHh5uU16qVCmdPHlSO3fuVHJysiZMmKADBw6obt262rlzZyb2HrCvbt26ad26dbpy5UqqfYQ8AMj+CHoO5qGHHlLNmjXvuDB5t27d9Msvvyg2NlbSzaB34MAB7dixw6rj5eWltm3bpgqAwcHBTAGP+8bmzZtVuHBha/KhWy5duqRvvvlGtWvX1vjx4yVJtWvXVokSJVK95hs2bKhnnnlG1apVU+7cufXTTz9pxYoVCgsL02uvvZZlYwGyWocOHXTy5ElmDwSA+xRBzwF169ZNoaGhaX4LK0mtW7dWjhw5NH/+fEk3L92sXbt2qnD40UcfacqUKZndXSDTuLq66vz58/r7FeqxsbEqU6aMNm/eLBcXl1Rnt9P6kmTatGk6efKkTp48qbCwMJUqVcpmNk7AEXl6eipfvnz27gYA4B4R9BzQ008/rZSUFM2dOzfN/R4eHurYsaPNB9pu3bpp27ZtNvUKFSqkPHnyZGpfgcxUrVo1RUdHa9OmTVZZ7ty5derUKc2YMUMDBw7U9u3bdfDgQUk3g96hQ4f0+++/pzpWcHCw8ubNm2V9BwAA+C+YjMVBtW3bVpcvX9b69evT3L9+/Xo1bNhQJ0+eVMGCBZWUlMTaXnA4CQkJKly4sGrXrm2t6/h3cXFx8vPz0/vvv69BgwZJkt5880116tRJVatWzeruAgAAZBjO6Dmobt26aePGjTp+/LgkKTk5WStWrFDXrl01ZcoUPfroo5o3b54CAgIkiZAHh+Tu7q6PP/5Yv/76qz766CObfTt37lTLli3VqFEjvfzyy1b5J598QsgDAAD3Pc7oOaiEhATlz59fHTt2lJeXl2bNmqWQkBB169ZNnTt3lr+/v727CGSZcePGaciQIcqfP79KliypY8eOSZKGDx+uZ555hvvtAACAwyHoObAXXnhBy5cvV5cuXdStWzeVKlXK3l0C7CYqKkobNmzQ9evXVbp0aVWqVIkp4gEAgMMi6Dmw2NhY5cqViw+zAAAAwAOGoAcAAAAADobJWAAAAADAwRD0AAAAAMDBEPQAAAAAwMEQ9AAAAADAwRD0AAAAAMDBEPQAAAAAwMEQ9AAAAADAwRD0AACZ6q+//tLixYvvWOfEiRNasGBBFvUoe1u8eLH++usve3cjwyxfvlyHDx++qzaO9hwAgD0Q9ADgAXLmzBnNnj1bS5cuTbUvISFBs2fP1uzZs5WUlJRhj7ly5Uq9/vrrd6yzYcMG9e3bN8Me83Zujf/GjRuZ/lj36vXXX9fKlSsz/XFWrFih2bNnKyIiItW+HTt2aPbs2dq9e/d/fpzBgwdryZIld9Umq54DAHBkBD0AeIDs3LlTnTt3VuvWrXXmzBmbffPnz1fnzp3VuXNnxcfHZ2m/ihQporZt22b649waf0xMTKY/1r1q2bKlSpQokemP89Zbb6lz584aPXp0qn1du3ZV586dNXPmzEzvBwAgc7jauwMAgKxXp04dTZ8+XUOHDrXKpkyZovr162vdunVW2blz57R27VpJkqenp0qWLKkyZcqkecxTp05p586dypcvn6pXry4XFxeb/cnJydqzZ49Onz6typUrKzg42NoXEhKi5s2bW9t//fWXDh48qGbNmt22zS0nT57Url275OfnpypVqihXrlz39qT8zR9//KHjx4+rUKFCqly5spyd/+970b1792r//v2SJF9fX1WsWFEFChSwab9582a5urqqVKlS2rx5s4wxatasmRYsWKDKlSvLw8NDu3fvVu7cuVWzZk25uv7fP8dNmjRR0aJFre30tJFu/q62bNmi/Pnzq3Llylq7dq2KFi2qkiVL3nac9erV06xZs/TZZ5/J09NTkrRx40ZdunRJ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NVPv3r3T3B8ZGanSpUtb2+fPn9eGDRts6jRt2lRz5sxRQkKCVXb9+nVdu3Ytczr9/zVr1kw//vijoqOjbcpPnz59T8cLCAhQ1apVNXHixFT7bh0zISFBUVFRNmefli1bptjY2Ht6zIxQrVo1ubq62ixKv23bNp07dy7dx2jcuLHat2+v9957L81LPqtWrSoPDw9rEhpJOnLkiP744w/VrVvX6keOHDlsztb99ttvNmc669evLw8PD02aNMnm+MnJybftb2RkpHUWt2bNmvriiy/k5+en7du3p3t8APAg4oweADzAWrZsqZYtW952f9u2bfXRRx8pZ86ccnd311dffZXqzN+wYcO0ZMkS1apVS7169VJCQoJ+/PFHLVy4MEOWOrid4cOHa+XKlapevbqef/555cqVS9u2bdOhQ4e0adOmO7b95ZdfUgWaDh06aNKkSWrSpImaNGmi9u3b6/r161q5cqUqVKigMWPGyN3dXc2aNdPLL7+s1157TWfPntVXX31lLU1gD0FBQerXr5969OihIUOGyM3NTePGjVPu3LnTfVbR2dlZ33333W33BwYGavjw4erTp48OHz4sHx8fjR07Vi1btlSTJk2sOgMHDlTPnj2tfnz55Zc2z3PevHk1fvx4vfjiizp8+LBq166t06dPa968eRo5cqQ16+rfbd26VSNGjFCHDh1UqFAhrV+/XomJiWrUqNFdPlMA8GAh6AHAA6RgwYLq1KnTbSeyCA4Ottn/xhtvqECBAgoLC5Obm5s+++wzRUREKCUlxWrj5+en33//XVOnTtXOnTuVP39+/fTTT9aadyVKlEgVJvPly6dOnTpZofGfC6anp42vr6+2bt2qH374QZs3b5a7u7see+wx/e9///vX8f9z6QBJateunapWraoDBw5o2rRp2rp1q/Lly6dBgwapcePGVr05c+bom2++0caNG5U3b16tWrVKkydPtpZDkG6uU+jh4ZHqMdq2basiRYrYlD322GM2Z03/uWB6etqMHj1aZcuW1dq1axUUFKRffvlFrVq1uuOELI8//vgd16Nr1qyZKlSoYG2/9dZbqlSpkkJDQ3X8+HENHz5c3bt3t2nz/vvvq3Tp0lq9erWCgoK0YMECzZ492+YMaJ8+fVS9enXNnj1b69evV7FixfTTTz/d9jlo06aNSpUqpVmzZmn9+vUqUqSIdu/erUKFCt227wAAycncacozAACQ7V2+fNlmwpa9e/eqUqVK2rVrlypVqmTHngEA7IUzegAA3OfmzZunFStWqHHjxrp8+bLGjRunDh06EPIA4AHGGT0AABzAr7/+qlWrVsnFxUW1a9dWp06dsmzmTwBA9kPQAwAAAAAHw/IKAAAAAOBgCHoAAAAA4GAIegAAAADgYAh6AAAAAOBgCHoAAAAA4GAIegAAAADgYAh6AAAAAOBgCHoAAAAA4GAIegAAAADgYP4f9Oh7Ef++G04AAAAASUVORK5CYII=" alt="&lt;Figure size 900x500 with 1 Axes&gt;" style="max-width:100%;height:auto" /></div></div>
+</div>
+<div class="cell cell-python" data-index="8" data-collapse-state="expanded">
+  <div class="cell-header"><span class="cell-badge"><svg class="cell-icon" viewBox="0 0 16 16" fill="#5d6a85"><use href="#icon-lang-python"/></svg>Python</span><span class="cell-name">Save the best model</span><span class="cell-counter">[8]</span></div>
+  <div class="cell-input cell-status-success"><div class="cell-source"><pre><code class="language-python">
+<span class="tok-keyword">import</span> <span class="tok-variableName">pickle</span>
+
+<span class="tok-keyword">with</span> <span class="tok-variableName tok-functionName">open</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;student_performance_model.pkl&quot;</span><span class="tok-punctuation">,</span> <span class="tok-string">&quot;wb&quot;</span><span class="tok-punctuation">)</span> <span class="tok-keyword">as</span> <span class="tok-variableName">file</span>:
+    <span class="tok-variableName">pickle</span><span class="tok-operator">.</span><span class="tok-propertyName">dump</span><span class="tok-punctuation">(</span><span class="tok-variableName">best_model</span><span class="tok-punctuation">,</span> <span class="tok-variableName">file</span><span class="tok-punctuation">)</span>
+
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Best model saved successfully!&quot;</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Selected model:&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">best_model_name</span><span class="tok-punctuation">)</span>
+</code></pre></div></div>
+  <div class="cell-outputs"><pre class="output-text">Best model saved successfully!
+Selected model: Linear Regression
+</pre></div>
+</div>
+<div class="cell cell-python" data-index="9" data-collapse-state="expanded">
+  <div class="cell-header"><span class="cell-badge"><svg class="cell-icon" viewBox="0 0 16 16" fill="#5d6a85"><use href="#icon-lang-python"/></svg>Python</span><span class="cell-name">Register the model in Snowflake</span><span class="cell-counter">[9]</span></div>
+  <div class="cell-input cell-status-success"><div class="cell-source"><pre><code class="language-python">
+<span class="tok-keyword tok-definitionKeyword">from</span> <span class="tok-variableName">snowflake</span><span class="tok-operator">.</span><span class="tok-variableName">ml</span><span class="tok-operator">.</span><span class="tok-variableName">registry</span> <span class="tok-keyword">import</span> <span class="tok-variableName">Registry</span>
+
+<span class="tok-variableName">registry</span> <span class="tok-operator">=</span> <span class="tok-variableName tok-functionName">Registry</span><span class="tok-punctuation">(</span>
+    <span class="tok-variableName">session</span><span class="tok-operator">=</span><span class="tok-variableName">session</span><span class="tok-punctuation">,</span>
+    <span class="tok-variableName">database_name</span><span class="tok-operator">=</span><span class="tok-string">&quot;STUDENT_ML_DB&quot;</span><span class="tok-punctuation">,</span>
+    <span class="tok-variableName">schema_name</span><span class="tok-operator">=</span><span class="tok-string">&quot;PUBLIC&quot;</span>
+<span class="tok-punctuation">)</span>
+
+<span class="tok-variableName">model_version</span> <span class="tok-operator">=</span> <span class="tok-variableName">registry</span><span class="tok-operator">.</span><span class="tok-propertyName">log_model</span><span class="tok-punctuation">(</span>
+    <span class="tok-variableName">model</span><span class="tok-operator">=</span><span class="tok-variableName">best_model</span><span class="tok-punctuation">,</span>
+    <span class="tok-variableName">model_name</span><span class="tok-operator">=</span><span class="tok-string">&quot;STUDENT_PERFORMANCE_MODEL&quot;</span><span class="tok-punctuation">,</span>
+    <span class="tok-variableName">version_name</span><span class="tok-operator">=</span><span class="tok-string">&quot;V1&quot;</span><span class="tok-punctuation">,</span>
+    <span class="tok-variableName">sample_input_data</span><span class="tok-operator">=</span><span class="tok-variableName">X_train</span><span class="tok-operator">.</span><span class="tok-propertyName">head</span><span class="tok-punctuation">(</span><span class="tok-number">5</span><span class="tok-punctuation">)</span><span class="tok-punctuation">,</span>
+    <span class="tok-variableName">comment</span><span class="tok-operator">=</span><span class="tok-string">&quot;Student Exam Score Prediction&quot;</span>
+<span class="tok-punctuation">)</span>
+
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Model registration completed!&quot;</span><span class="tok-punctuation">)</span>
+</code></pre></div></div>
+  <div class="cell-outputs"><pre class="output-text">Model logged successfully.: 100%|██████████| 6/6 [00:29&lt;00:00,  4.84s/it]
+Model registration completed!
+</pre></div>
+</div>
+<div class="cell cell-python" data-index="10" data-collapse-state="expanded">
+  <div class="cell-header"><span class="cell-badge"><svg class="cell-icon" viewBox="0 0 16 16" fill="#5d6a85"><use href="#icon-lang-python"/></svg>Python</span><span class="cell-counter">[11]</span></div>
+  <div class="cell-input cell-status-success"><div class="cell-source"><pre><code class="language-python"><span class="tok-comment"># Set the current database and schema</span>
+<span class="tok-variableName">session</span><span class="tok-operator">.</span><span class="tok-propertyName">sql</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;USE DATABASE STUDENT_ML_DB&quot;</span><span class="tok-punctuation">)</span><span class="tok-operator">.</span><span class="tok-propertyName">collect</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName">session</span><span class="tok-operator">.</span><span class="tok-propertyName">sql</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;USE SCHEMA PUBLIC&quot;</span><span class="tok-punctuation">)</span><span class="tok-operator">.</span><span class="tok-propertyName">collect</span><span class="tok-punctuation">(</span><span class="tok-punctuation">)</span>
+
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Database and schema selected successfully!&quot;</span><span class="tok-punctuation">)</span></code></pre></div></div>
+  <div class="cell-outputs"><pre class="output-text">Database and schema selected successfully!
+</pre></div>
+</div>
+<div class="cell cell-python" data-index="11" data-collapse-state="expanded">
+  <div class="cell-header"><span class="cell-badge"><svg class="cell-icon" viewBox="0 0 16 16" fill="#5d6a85"><use href="#icon-lang-python"/></svg>Python</span><span class="cell-counter">[12]</span></div>
+  <div class="cell-input cell-status-success"><div class="cell-source"><pre><code class="language-python"><span class="tok-variableName">predictions</span> <span class="tok-operator">=</span> <span class="tok-variableName">model_version</span><span class="tok-operator">.</span><span class="tok-propertyName">run</span><span class="tok-punctuation">(</span>
+    <span class="tok-variableName">X_test</span><span class="tok-operator">.</span><span class="tok-propertyName">head</span><span class="tok-punctuation">(</span><span class="tok-number">5</span><span class="tok-punctuation">)</span><span class="tok-punctuation">,</span>
+    <span class="tok-variableName">function_name</span><span class="tok-operator">=</span><span class="tok-string">&quot;predict&quot;</span>
+<span class="tok-punctuation">)</span>
+
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;Model prediction successful!&quot;</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName tok-functionName">display</span><span class="tok-punctuation">(</span><span class="tok-variableName">predictions</span><span class="tok-punctuation">)</span></code></pre></div></div>
+  <div class="cell-outputs"><pre class="output-text">Model prediction successful!
+</pre>
+<div class="dg-container">
+  <div class="dg-toolbar">
+    <span class="dg-row-count" data-original="5 rows">5 rows</span>
+    <div class="dg-toolbar-actions">
+      <div class="dg-search" onmouseenter="dgSearchHover(this,true)" onmouseleave="dgSearchHover(this,false)">
+        <svg class="dg-search-icon" viewBox="0 0 16 16" fill="currentColor"><use href="#icon-search"/></svg>
+        <input class="dg-search-input" type="text" placeholder="Search results" oninput="dgSearchTable(this)" onfocus="dgSearchFocus(this,true)" onblur="dgSearchFocus(this,false)" onkeydown="if(event.key==='Escape'){dgSearchClear(this)}">
+        <button class="dg-search-clear" onclick="dgSearchClear(this)" title="Clear search" hidden>
+          <svg viewBox="0 0 16 16" fill="currentColor"><use href="#icon-clear-fill"/></svg>
+        </button>
+      </div>
+      <div class="dg-colsel-wrapper">
+        <button class="dg-colsel-btn" onclick="dgToggleColSel(this)" title="Column selection">
+          <svg viewBox="0 0 16 16" fill="currentColor"><use href="#icon-col-filter"/></svg>
+        </button>
+        <div class="dg-colsel-popover" hidden>
+          <div class="dg-colsel-search">
+            <svg class="dg-colsel-search-icon" viewBox="0 0 16 16" fill="currentColor"><use href="#icon-search"/></svg>
+            <input class="dg-colsel-search-input" type="text" placeholder="Search" oninput="dgColSelSearch(this)">
+          </div>
+          <label class="dg-colsel-item dg-colsel-all"><input type="checkbox" checked onchange="dgToggleAllCols(this)"><span class="dg-colsel-label">Select all</span></label>
+          <div class="dg-colsel-sep"></div>
+          <div class="dg-colsel-list"><label class="dg-colsel-item"><input type="checkbox" checked data-col="0" onchange="dgToggleCol(this)"><span class="dg-colsel-label">output_feature_0</span></label></div>
+          <div class="dg-colsel-empty" hidden></div>
+          <div class="dg-colsel-sep"></div>
+          <button class="dg-colsel-apply" onclick="dgColSelApply(this)">Apply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dg-scroll" style="max-height:176px">
+    <table class="dg-table">
+      <thead>
+        <tr><th class="dg-row-num"></th><th data-col-type="quantitative"><div class="dg-col-header"><span class="dg-col-name">output_feature_0</span><span class="dg-sort-arrow"></span><button class="dg-col-menu-btn" title="Column options" onclick="dgOpenColMenu(event,this,1)">&#8942;</button></div></th></tr>
+        <tr class="dg-stats-row" hidden><th class="dg-row-num"></th><th class="dg-stats-th"></th></tr>
+      </thead>
+      <tbody><tr><td class="dg-row-num">1</td><td><div class="dg-cell" data-raw="64.53058852537639">64.53058852537639</div></td></tr><tr><td class="dg-row-num">2</td><td><div class="dg-cell" data-raw="65.26137436544963">65.26137436544963</div></td></tr><tr><td class="dg-row-num">3</td><td><div class="dg-cell" data-raw="71.53637796245452">71.53637796245452</div></td></tr><tr><td class="dg-row-num">4</td><td><div class="dg-cell" data-raw="64.26899154026836">64.26899154026836</div></td></tr><tr><td class="dg-row-num">5</td><td><div class="dg-cell" data-raw="66.52499579978036">66.52499579978036</div></td></tr></tbody>
+    </table>
+    <div class="dg-search-empty" hidden></div>
+  </div>
+</div></div>
+</div>
+<div class="cell cell-python" data-index="12" data-collapse-state="expanded">
+  <div class="cell-header"><span class="cell-badge"><svg class="cell-icon" viewBox="0 0 16 16" fill="#5d6a85"><use href="#icon-lang-python"/></svg>Python</span><span class="cell-counter">[13]</span></div>
+  <div class="cell-input cell-status-success"><div class="cell-source"><pre><code class="language-python"><span class="tok-keyword tok-definitionKeyword">from</span> <span class="tok-variableName">sklearn</span><span class="tok-operator">.</span><span class="tok-variableName">metrics</span> <span class="tok-keyword">import</span> <span class="tok-variableName">mean_absolute_error</span>
+<span class="tok-keyword tok-definitionKeyword">from</span> <span class="tok-variableName">sklearn</span><span class="tok-operator">.</span><span class="tok-variableName">metrics</span> <span class="tok-keyword">import</span> <span class="tok-variableName">mean_squared_error</span>
+<span class="tok-keyword tok-definitionKeyword">from</span> <span class="tok-variableName">sklearn</span><span class="tok-operator">.</span><span class="tok-variableName">metrics</span> <span class="tok-keyword">import</span> <span class="tok-variableName">r2_score</span>
+<span class="tok-keyword">import</span> <span class="tok-variableName">numpy</span> <span class="tok-keyword">as</span> <span class="tok-variableName">np</span>
+
+<span class="tok-comment"># Generate predictions for the complete test dataset</span>
+<span class="tok-variableName">y_pred</span> <span class="tok-operator">=</span> <span class="tok-variableName">best_model</span><span class="tok-operator">.</span><span class="tok-propertyName">predict</span><span class="tok-punctuation">(</span><span class="tok-variableName">X_test</span><span class="tok-punctuation">)</span>
+
+<span class="tok-comment"># Calculate evaluation metrics</span>
+<span class="tok-variableName">mae</span> <span class="tok-operator">=</span> <span class="tok-variableName tok-functionName">mean_absolute_error</span><span class="tok-punctuation">(</span><span class="tok-variableName">y_test</span><span class="tok-punctuation">,</span> <span class="tok-variableName">y_pred</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName">mse</span> <span class="tok-operator">=</span> <span class="tok-variableName tok-functionName">mean_squared_error</span><span class="tok-punctuation">(</span><span class="tok-variableName">y_test</span><span class="tok-punctuation">,</span> <span class="tok-variableName">y_pred</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName">rmse</span> <span class="tok-operator">=</span> <span class="tok-variableName">np</span><span class="tok-operator">.</span><span class="tok-propertyName">sqrt</span><span class="tok-punctuation">(</span><span class="tok-variableName">mse</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName">r2</span> <span class="tok-operator">=</span> <span class="tok-variableName tok-functionName">r2_score</span><span class="tok-punctuation">(</span><span class="tok-variableName">y_test</span><span class="tok-punctuation">,</span> <span class="tok-variableName">y_pred</span><span class="tok-punctuation">)</span>
+
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;MODEL PERFORMANCE&quot;</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;-------------------------&quot;</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;MAE:&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">mae</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;MSE:&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">mse</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;RMSE:&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">rmse</span><span class="tok-punctuation">)</span>
+<span class="tok-variableName tok-functionName">print</span><span class="tok-punctuation">(</span><span class="tok-string">&quot;R2 Score:&quot;</span><span class="tok-punctuation">,</span> <span class="tok-variableName">r2</span><span class="tok-punctuation">)</span></code></pre></div></div>
+  <div class="cell-outputs"><pre class="output-text">MODEL PERFORMANCE
+-------------------------
+MAE: 0.44994950022706937
+MSE: 3.252081227589894
+RMSE: 1.8033527740267277
+R2 Score: 0.7699282240123635
+</pre></div>
+</div>
+  </div>
+  <script>var __i18n = {"hideColumnStats":"Hide column stats","showColumnStats":"Show column stats/filters","sortAscending":"Sort ascending","sortDescending":"Sort descending","increaseDecimalPlaces":"Increase decimal places","decreaseDecimalPlaces":"Decrease decimal places","showThousandsSeparators":"Show thousands separators","displayAsPercentage":"Display as a percentage","formatAsCurrency":"Format as currency (USD)","selectDateFormat":"Select date format","noResultsFor":"No results for","filteredRowCount":"{visible} of {total} rows","totalRowCount":"{total} rows","totalRowCountSingular":"{total} row","none":"None","noneParenthesized":"(None)","barChart":"Bar chart","stackedBarChart":"Stacked bar chart","lineChart":"Line chart","areaChart":"Area chart","pieChart":"Pie chart","chartType":"Chart type","xAxis":"X-axis","sort":"Sort","yAxis":"Y-axis","value":"Value","aggregate":"Aggregate","groupBy":"Group by","limit":"Limit","timeResolution":"Time res.","byXAscending":"By X ascending","byXDescending":"By X descending","byYAscending":"By Y ascending","byYDescending":"By Y descending","sum":"Sum","average":"Average","count":"Count","min":"Min","max":"Max","median":"Median","year":"Year","month":"Month","week":"Week","day":"Day","hours":"Hours","minutes":"Minutes","top10":"Top 10","top25":"Top 25","top50":"Top 50","top100":"Top 100","bottom10":"Bottom 10","bottom50":"Bottom 50","bottom100":"Bottom 100","nulls":"Nulls","distinct":"Distinct","addColumn":"Add column","removeColumn":"Remove column","columns":"Columns","xAxisLabel":"X-axis label","yAxisLabel":"Y-axis label","addLabel":"Add label..."};</script>
+  <script>
+// ---------- tab switching ----------
+function switchTab(btn) {
+  var container = btn.closest('.rv-container');
+  container.querySelectorAll('.rv-tab').forEach(function(t) { t.classList.remove('rv-tab-active'); });
+  container.querySelectorAll('.rv-panel').forEach(function(p) { p.classList.add('rv-panel-hidden'); });
+  btn.classList.add('rv-tab-active');
+  var panel = document.getElementById(btn.getAttribute('data-target'));
+  if (!panel) return;
+  panel.classList.remove('rv-panel-hidden');
+  panel.querySelectorAll('.ch-layout').forEach(chInit);
+}
+
+// ---------- column menu ----------
+// Globals are scoped to a single standalone document. If this export is ever
+// embedded as an iframe alongside other instances, wrap in an IIFE to isolate state.
+var _dgMenu = { table: null, colIdx: -1 };
+var _dgFmtMap = new Map();
+
+function dgGetFmt(table, colIdx) {
+  if (!_dgFmtMap.has(table)) _dgFmtMap.set(table, {});
+  var m = _dgFmtMap.get(table);
+  if (!m[colIdx]) m[colIdx] = { precision: null, commas: false, percent: false, currency: false, dateFormat: null };
+  return m[colIdx];
+}
+
+// Build the menu with createElement so no string-escaping is needed inside the template literal.
+function dgOpenColMenu(e, btn, colIdx) {
+  e.stopPropagation();
+  var menu = document.getElementById('dg-col-menu');
+  var table = btn.closest('table');
+  if (_dgMenu.table === table && _dgMenu.colIdx === colIdx && !menu.hidden) {
+    menu.hidden = true;
+    return;
+  }
+  _dgMenu = { table: table, colIdx: colIdx };
+
+  var th = table.rows[0] && table.rows[0].cells[colIdx];
+  var colType = th ? (th.getAttribute('data-col-type') || 'nominal') : 'nominal';
+  var fmt = dgGetFmt(table, colIdx);
+  var statsRow = table.querySelector('.dg-stats-row');
+  var statsShown = statsRow && !statsRow.hidden;
+
+  // Clear previous items
+  while (menu.firstChild) menu.removeChild(menu.firstChild);
+
+  function addItem(label, fn, active) {
+    var b = document.createElement('button');
+    b.className = 'dg-col-menu-item' + (active ? ' dg-active' : '');
+    b.textContent = label;
+    b.onclick = fn;
+    menu.appendChild(b);
+  }
+  function addSep() {
+    var d = document.createElement('div');
+    d.className = 'dg-col-menu-sep';
+    menu.appendChild(d);
+  }
+
+  addItem(statsShown ? __i18n.hideColumnStats : __i18n.showColumnStats, dgToggleStats);
+  addSep();
+  addItem('↑ ' + __i18n.sortAscending,  function() { dgSortTable('asc');  });
+  addItem('↓ ' + __i18n.sortDescending, function() { dgSortTable('desc'); });
+
+  if (colType === 'quantitative') {
+    addSep();
+    addItem('.0+ ' + __i18n.increaseDecimalPlaces,  function() { dgFmtCol('precision_inc'); });
+    addItem('.0− ' + __i18n.decreaseDecimalPlaces, function() { dgFmtCol('precision_dec'); });
+    addSep();
+    addItem(', ' + __i18n.showThousandsSeparators, function() { dgFmtCol('commas');   }, fmt.commas);
+    addItem('% ' + __i18n.displayAsPercentage,   function() { dgFmtCol('percent');  }, fmt.percent);
+    addItem('$ ' + __i18n.formatAsCurrency,  function() { dgFmtCol('currency'); }, fmt.currency);
+  }
+
+  if (colType === 'temporal') {
+    addSep();
+
+    // Build example labels using today's date — same pattern as the live app's getDateFormatOptions()
+    var today = new Date();
+    var todayDate = today.toISOString().split('T')[0];                       // "2024-01-15"
+    var todayTime = today.toISOString().split('T')[1].split('.')[0];         // "14:30:22"
+    var todayMonthYear = today.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }); // "January 2024"
+
+    var dateFormats = [
+      { key: 'ISO_DATETIME_SEP_BY_SPACE', label: todayDate + ' ' + todayTime },
+      { key: 'ISO_DATE',                  label: todayDate },
+      { key: 'LOCAL_MONTH_YEAR',          label: todayMonthYear },
+    ];
+
+    // "Select date format ▶" header — click toggles the inline sub-list
+    var subHeader = document.createElement('button');
+    subHeader.className = 'dg-col-menu-item dg-submenu-header';
+    subHeader.textContent = __i18n.selectDateFormat + ' ';
+    var arrow = document.createElement('span');
+    arrow.className = 'dg-submenu-arrow';
+    arrow.textContent = '▶';
+    subHeader.appendChild(arrow);
+    menu.appendChild(subHeader);
+
+    var subList = document.createElement('div');
+    subList.className = 'dg-submenu-list';
+    subList.hidden = true;
+
+    dateFormats.forEach(function(df) {
+      var b = document.createElement('button');
+      b.className = 'dg-col-menu-item dg-submenu-item' + (fmt.dateFormat === df.key ? ' dg-active' : '');
+      b.textContent = df.label;
+      b.onclick = function() {
+        fmt.dateFormat = df.key;
+        // Update active state without closing the menu (matches live app shouldCloseMenuOnSelect=false)
+        Array.from(subList.querySelectorAll('.dg-submenu-item')).forEach(function(el) {
+          el.classList.toggle('dg-active', el === b);
+        });
+        dgFmtDateCol(table, colIdx, df.key);
+      };
+      subList.appendChild(b);
+    });
+
+    subHeader.onclick = function() {
+      subList.hidden = !subList.hidden;
+      var arrow = subHeader.querySelector('.dg-submenu-arrow');
+      if (arrow) arrow.innerHTML = subList.hidden ? '▶' : '▼';
+    };
+
+    menu.appendChild(subList);
+  }
+
+  var r = btn.getBoundingClientRect();
+  menu.style.left = r.left + 'px';
+  menu.style.top  = (r.bottom + 2) + 'px';
+  menu.hidden = false;
+}
+
+// ---------- sort ----------
+function dgSortTable(dir) {
+  var table = _dgMenu.table;
+  var colIdx = _dgMenu.colIdx;
+  document.getElementById('dg-col-menu').hidden = true;
+  if (!table || colIdx < 0) return;
+  var tbody = table.querySelector('tbody');
+  var rows = Array.from(tbody.rows);
+  rows.sort(function(a, b) {
+    var ac = a.cells[colIdx], bc = b.cells[colIdx];
+    var ad = ac ? ac.querySelector('.dg-cell') : null;
+    var bd = bc ? bc.querySelector('.dg-cell') : null;
+    var av = ad ? (ad.getAttribute('data-raw') || '') : (ac ? ac.textContent.trim() : '');
+    var bv = bd ? (bd.getAttribute('data-raw') || '') : (bc ? bc.textContent.trim() : '');
+    if (av === '' && bv === '') return 0;
+    if (av === '') return 1;
+    if (bv === '') return -1;
+    var an = parseFloat(av), bn = parseFloat(bv);
+    if (!isNaN(an) && !isNaN(bn)) return dir === 'asc' ? an - bn : bn - an;
+    return dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+  });
+  rows.forEach(function(row) { tbody.appendChild(row); });
+  table.querySelectorAll('thead .dg-sort-arrow').forEach(function(el) { el.textContent = ''; });
+  var headerTh = table.rows[0] && table.rows[0].cells[colIdx];
+  if (headerTh) {
+    var arrow = headerTh.querySelector('.dg-sort-arrow');
+    if (arrow) arrow.textContent = dir === 'asc' ? ' ↑' : ' ↓';
+  }
+  // Refresh stats if visible
+  var statsRow = table.querySelector('.dg-stats-row');
+  if (statsRow && !statsRow.hidden) dgComputeStats(table, statsRow);
+}
+
+// ---------- number formatting ----------
+function dgGetAutoPrec(raw) {
+  var dot = raw.indexOf('.');
+  return dot < 0 ? 0 : Math.min(raw.length - dot - 1, 10);
+}
+
+function dgFormatNum(raw, fmt) {
+  var num = parseFloat(raw);
+  if (isNaN(num)) return raw;
+  var val = fmt.percent ? num * 100 : num;
+  var prec = fmt.precision !== null ? fmt.precision : dgGetAutoPrec(raw);
+  var opts = { minimumFractionDigits: prec, maximumFractionDigits: prec, useGrouping: fmt.commas || fmt.currency };
+  var result;
+  if (fmt.currency) {
+    result = new Intl.NumberFormat('en-US', Object.assign({ style: 'currency', currency: 'USD' }, opts)).format(val);
+  } else {
+    result = new Intl.NumberFormat('en-US', opts).format(val);
+    if (fmt.percent) result += '%';
+  }
+  return result;
+}
+
+function dgFmtCol(action) {
+  var table = _dgMenu.table;
+  var colIdx = _dgMenu.colIdx;
+  document.getElementById('dg-col-menu').hidden = true;
+  if (!table || colIdx < 0) return;
+  var fmt = dgGetFmt(table, colIdx);
+  var tbody = table.querySelector('tbody');
+  var firstRaw = '';
+  var firstRow = tbody.rows[0];
+  if (firstRow && firstRow.cells[colIdx]) {
+    var fd = firstRow.cells[colIdx].querySelector('.dg-cell');
+    firstRaw = fd ? (fd.getAttribute('data-raw') || '') : '';
+  }
+  var basePrec = fmt.precision !== null ? fmt.precision : dgGetAutoPrec(firstRaw);
+  if      (action === 'precision_inc') { fmt.precision = basePrec + 1; }
+  else if (action === 'precision_dec') { fmt.precision = Math.max(0, basePrec - 1); }
+  else if (action === 'commas')   { fmt.commas   = !fmt.commas; }
+  else if (action === 'percent')  { fmt.percent  = !fmt.percent;  if (fmt.percent)  fmt.currency = false; }
+  else if (action === 'currency') { fmt.currency = !fmt.currency; if (fmt.currency) fmt.percent  = false; }
+  Array.from(tbody.rows).forEach(function(row) {
+    var cell = row.cells[colIdx]; if (!cell) return;
+    var div = cell.querySelector('.dg-cell'); if (!div) return;
+    var raw = div.getAttribute('data-raw'); if (!raw) return;
+    div.textContent = dgFormatNum(raw, fmt);
+  });
+}
+
+// ---------- date formatting ----------
+// Format a raw date/timestamp string into the chosen display format.
+// Input strings can be "YYYY-MM-DD", "YYYY-MM-DD HH:mm:ss.SSS", or any
+// Snowflake-style date string. All parsed and displayed in UTC.
+function dgFormatDate(raw, fmtKey) {
+  if (!raw || raw === 'NULL') return raw;
+  // Normalise to ISO UTC so parsing is unambiguous across timezones:
+  // "2010-01-01 00:00:00.000" → "2010-01-01T00:00:00.000Z"
+  var iso = raw.replace(' ', 'T');
+  if (!/[Zz]|[+-]d{2}:?d{2}$/.test(iso)) iso += 'Z';
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return raw; // unparseable — leave as-is
+
+  var p2 = function(n) { return String(n).padStart(2, '0'); };
+  var yr = d.getUTCFullYear();
+  var mo = p2(d.getUTCMonth() + 1);
+  var dy = p2(d.getUTCDate());
+
+  if (fmtKey === 'ISO_DATE') {
+    // "YYYY-MM-DD"
+    return yr + '-' + mo + '-' + dy;
+  }
+  if (fmtKey === 'LOCAL_MONTH_YEAR') {
+    // "January 2010"  (localized, matching live app's MON YYYY format)
+    return d.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  }
+  // ISO_DATETIME_SEP_BY_SPACE: "YYYY-MM-DD HH:mm:ss"  (no ms, matching live app's HH24:MI:SS format)
+  return yr + '-' + mo + '-' + dy + ' ' +
+    p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ':' + p2(d.getUTCSeconds());
+}
+
+function dgFmtDateCol(table, colIdx, fmtKey) {
+  if (!table || colIdx < 0) return;
+  var tbody = table.querySelector('tbody');
+  Array.from(tbody.rows).forEach(function(row) {
+    var cell = row.cells[colIdx]; if (!cell) return;
+    var div = cell.querySelector('.dg-cell'); if (!div) return;
+    var raw = div.getAttribute('data-raw'); if (!raw) return;
+    div.textContent = dgFormatDate(raw, fmtKey);
+  });
+}
+
+// ---------- column stats ----------
+function dgToggleStats() {
+  var table = _dgMenu.table;
+  document.getElementById('dg-col-menu').hidden = true;
+  if (!table) return;
+  var statsRow = table.querySelector('.dg-stats-row');
+  if (!statsRow) return;
+  statsRow.hidden = !statsRow.hidden;
+  if (!statsRow.hidden) dgComputeStats(table, statsRow);
+}
+
+function dgComputeStats(table, statsRow) {
+  var headerRow = table.rows[0];
+  var bodyRows = Array.from(table.querySelector('tbody').rows);
+  Array.from(statsRow.cells).forEach(function(statsTh, thIdx) {
+    if (thIdx === 0) return;
+    var hth = headerRow.cells[thIdx];
+    var colType = hth ? (hth.getAttribute('data-col-type') || 'nominal') : 'nominal';
+    var raws = bodyRows.map(function(row) {
+      var cell = row.cells[thIdx]; if (!cell) return null;
+      var div = cell.querySelector('.dg-cell');
+      var r = div ? div.getAttribute('data-raw') : null;
+      return (r === null || r === '') ? null : r;
+    });
+    var nulls = raws.filter(function(v) { return v === null; }).length;
+    var nonNull = raws.filter(function(v) { return v !== null; });
+    var text = '';
+    if (colType === 'quantitative') {
+      var nums = nonNull.map(Number).filter(function(n) { return !isNaN(n); });
+      if (nums.length) {
+        text = __i18n.min + ' ' + Math.min.apply(null, nums) + ' ' + __i18n.max + ' ' + Math.max.apply(null, nums);
+        if (nulls) text += ' ' + __i18n.nulls + ' ' + nulls;
+      }
+    } else {
+      text = __i18n.distinct + ' ' + new Set(nonNull).size;
+      if (nulls) text += ' ' + __i18n.nulls + ' ' + nulls;
+    }
+    statsTh.textContent = text;
+  });
+}
+
+document.addEventListener('click', function(e) {
+  var t = e.target;
+  if (!t || typeof t.closest !== 'function') return;
+  if (!t.closest('#dg-col-menu') && !t.closest('.dg-col-menu-btn')) {
+    document.getElementById('dg-col-menu').hidden = true;
+  }
+  document.querySelectorAll('.dg-colsel-popover').forEach(function(p) {
+    if (!p.hidden && !p.closest('.dg-colsel-wrapper').contains(t)) p.hidden = true;
+  });
+  document.querySelectorAll('.ch-add-col-menu').forEach(function(m) {
+    if (!m.hidden && !m.closest('.ch-add-col-wrapper').contains(t)) m.hidden = true;
+  });
+});
+
+// ---------- table search (expand/collapse like live notebook) ----------
+function dgSearchHover(el, hovering) {
+  el.dataset.dgHover = hovering ? '1' : '';
+  dgSearchSyncDeferred(el, hovering);
+}
+function dgSearchFocus(input, focused) {
+  var el = input.closest('.dg-search');
+  el.dataset.dgFocus = focused ? '1' : '';
+  dgSearchSyncDeferred(el, focused);
+}
+function dgSearchSyncDeferred(el, immediate) {
+  if (immediate) { dgSearchSync(el); return; }
+  // Small delay lets hover/blur settle before deciding to collapse
+  setTimeout(function() { dgSearchSync(el); }, 50);
+}
+function dgSearchSync(el) {
+  var input = el.querySelector('.dg-search-input');
+  var expanded = el.dataset.dgHover || el.dataset.dgFocus || (input && input.value);
+  el.classList.toggle('dg-search-expanded', !!expanded);
+}
+function dgSearchClear(el) {
+  var search = el.closest('.dg-search');
+  var input = search.querySelector('.dg-search-input');
+  input.value = '';
+  input.blur();
+  search.dataset.dgHover = '';
+  search.dataset.dgFocus = '';
+  dgSearchSync(search);
+  search.querySelector('.dg-search-clear').hidden = true;
+  dgSearchFilter(search);
+}
+var _dgSearchTimer;
+function dgSearchTable(input) {
+  var search = input.closest('.dg-search');
+  search.querySelector('.dg-search-clear').hidden = !input.value;
+  clearTimeout(_dgSearchTimer);
+  _dgSearchTimer = setTimeout(function() { dgSearchFilter(search); }, 150);
+}
+function dgSearchFilter(search) {
+  var container = search.closest('.dg-container');
+  if (!container) return;
+  var table = container.querySelector('.dg-table');
+  if (!table) return;
+  var term = (search.querySelector('.dg-search-input').value || '').toLowerCase();
+  var tbody = table.querySelector('tbody');
+  var rows = Array.from(tbody.rows);
+  rows.forEach(function(row) {
+    if (!term) { row.style.display = ''; return; }
+    var text = '';
+    for (var i = 1; i < row.cells.length; i++) {
+      if (row.cells[i].style.display === 'none') continue;
+      var div = row.cells[i].querySelector('.dg-cell');
+      text += (div ? div.textContent : row.cells[i].textContent) + ' ';
+    }
+    row.style.display = text.toLowerCase().indexOf(term) >= 0 ? '' : 'none';
+  });
+  var total = rows.length;
+  var visible = rows.filter(function(r) { return r.style.display !== 'none'; }).length;
+
+  var emptyEl = container.querySelector('.dg-search-empty');
+  if (emptyEl) {
+    var showEmpty = term && visible === 0;
+    emptyEl.hidden = !showEmpty;
+    if (showEmpty) {
+      emptyEl.textContent = __i18n.noResultsFor + ' “' + term + '”';
+    }
+  }
+
+  var countSpan = container.querySelector('.dg-row-count');
+  if (!countSpan) return;
+  function fmtRowCount(n) {
+    return (n === 1 ? __i18n.totalRowCountSingular : __i18n.totalRowCount).replace('{total}', n.toLocaleString());
+  }
+  countSpan.textContent = term
+    ? __i18n.filteredRowCount.replace('{visible}', visible.toLocaleString()).replace('{total}', total.toLocaleString())
+    : (countSpan.getAttribute('data-original') || fmtRowCount(total));
+}
+
+// ---------- column selection popover ----------
+function dgToggleColSel(btn) {
+  var wrapper = btn.closest('.dg-colsel-wrapper');
+  if (!wrapper) return;
+  var popover = wrapper.querySelector('.dg-colsel-popover');
+  if (!popover) return;
+  popover.hidden = !popover.hidden;
+  if (!popover.hidden) {
+    var rect = btn.getBoundingClientRect();
+    popover.style.top = (rect.bottom + 4) + 'px';
+    popover.style.left = Math.max(0, rect.right - 240) + 'px';
+    var si = popover.querySelector('.dg-colsel-search-input');
+    if (si) { si.value = ''; dgColSelSearch(si); si.focus(); }
+    dgSyncApplyState(popover);
+  }
+}
+
+function dgColSelSearch(input) {
+  var popover = input.closest('.dg-colsel-popover');
+  var term = input.value.toLowerCase();
+  var visibleCount = 0;
+  popover.querySelectorAll('.dg-colsel-list .dg-colsel-item').forEach(function(label) {
+    var name = label.querySelector('.dg-colsel-label').textContent.toLowerCase();
+    var visible = !term || name.indexOf(term) >= 0;
+    label.style.display = visible ? '' : 'none';
+    if (visible) visibleCount++;
+  });
+  var emptyEl = popover.querySelector('.dg-colsel-empty');
+  if (emptyEl) {
+    emptyEl.hidden = visibleCount > 0;
+    if (visibleCount === 0 && term) {
+      emptyEl.textContent = __i18n.noResultsFor + ' “' + term + '”';
+    }
+  }
+  var selectAllLabel = popover.querySelector('.dg-colsel-all');
+  if (selectAllLabel) selectAllLabel.style.display = visibleCount > 0 ? '' : 'none';
+}
+
+function dgToggleCol(checkbox) {
+  var popover = checkbox.closest('.dg-colsel-popover');
+  dgSyncSelectAll(popover);
+  dgSyncApplyState(popover);
+}
+
+function dgToggleAllCols(checkbox) {
+  var popover = checkbox.closest('.dg-colsel-popover');
+  var checked = checkbox.checked;
+  popover.querySelectorAll('.dg-colsel-list .dg-colsel-item').forEach(function(label) {
+    if (label.style.display === 'none') return;
+    var cb = label.querySelector('input[data-col]');
+    if (cb) cb.checked = checked;
+  });
+  dgSyncApplyState(popover);
+}
+
+function dgSyncSelectAll(popover) {
+  if (!popover) return;
+  var all = popover.querySelectorAll('.dg-colsel-list input[data-col]');
+  var checkedCount = Array.from(all).filter(function(cb) { return cb.checked; }).length;
+  var selectAllCb = popover.querySelector('.dg-colsel-all input');
+  if (selectAllCb) {
+    selectAllCb.checked = checkedCount === all.length;
+    selectAllCb.indeterminate = checkedCount > 0 && checkedCount < all.length;
+  }
+}
+
+function dgSyncApplyState(popover) {
+  if (!popover) return;
+  var anyChecked = !!popover.querySelector('.dg-colsel-list input[data-col]:checked');
+  var applyBtn = popover.querySelector('.dg-colsel-apply');
+  if (applyBtn) applyBtn.disabled = !anyChecked;
+}
+
+function dgColSelApply(btn) {
+  if (btn.disabled) return;
+  var popover = btn.closest('.dg-colsel-popover');
+  var container = popover.closest('.dg-container');
+  var table = container.querySelector('.dg-table');
+  if (!table) return;
+  var hiddenCols = new Set();
+  popover.querySelectorAll('.dg-colsel-list input[data-col]').forEach(function(cb) {
+    if (!cb.checked) hiddenCols.add(parseInt(cb.getAttribute('data-col'), 10) + 1);
+  });
+  Array.from(table.rows).forEach(function(row) {
+    for (var i = 0; i < row.cells.length; i++) {
+      row.cells[i].style.display = hiddenCols.has(i) ? 'none' : '';
+    }
+  });
+  popover.hidden = true;
+  var searchEl = container.querySelector('.dg-search');
+  if (searchEl) dgSearchFilter(searchEl);
+}
+
+// ============================================================
+// Interactive chart editor
+// ============================================================
+var _chState = {};
+
+function chInit(el) {
+  if (!el || el._chInited) return;
+  el._chInited = true;
+  var id = el.id;
+  var cols = JSON.parse(document.getElementById(id + '-cols').textContent  || '[]');
+  var vals = JSON.parse(document.getElementById(id + '-vals').textContent  || '[]');
+  var init = JSON.parse(document.getElementById(id + '-state').textContent || '{}');
+  _chState[id] = Object.assign({ cols: cols, vals: vals }, init);
+
+  var sidebar = document.createElement('div');
+  sidebar.className = 'ch-sidebar';
+  var formDiv = document.createElement('div');
+  formDiv.id = id + '-form';
+  formDiv.className = 'ch-form';
+  sidebar.appendChild(formDiv);
+
+  var area = document.createElement('div');
+  area.className = 'ch-area';
+  var vegaDiv = document.createElement('div');
+  vegaDiv.id = id + '-vega';
+  area.appendChild(vegaDiv);
+
+  el.appendChild(sidebar);
+  el.appendChild(area);
+
+  chBuildForm(id);
+  chRender(id);
+}
+
+// Build a <select> element from [value, label] pairs
+function chSel(value, opts, onChange) {
+  var sel = document.createElement('select');
+  sel.className = 'ch-select';
+  opts.forEach(function(o) {
+    var opt = document.createElement('option');
+    opt.value = o[0];
+    opt.textContent = o[1];
+    if (o[0] === value) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  sel.onchange = function() { onChange(sel.value); };
+  return sel;
+}
+
+// Build a labeled form row (label left, input right)
+function chRow(label, input) {
+  var row = document.createElement('div');
+  row.className = 'ch-field-row';
+  var lbl = document.createElement('span');
+  lbl.className = 'ch-label';
+  lbl.textContent = label;
+  row.appendChild(lbl);
+  row.appendChild(input);
+  return row;
+}
+
+function chDivider() {
+  var d = document.createElement('div');
+  d.className = 'ch-divider';
+  return d;
+}
+
+// Build a toggle-with-text row (switch + text input) for axis labels
+function chToggleText(label, enabled, text, placeholder, onToggle, onText) {
+  var row = document.createElement('div');
+  row.className = 'ch-field-row ch-toggle-row';
+  var lbl = document.createElement('span');
+  lbl.className = 'ch-label';
+  lbl.textContent = label;
+  row.appendChild(lbl);
+  var right = document.createElement('div');
+  right.className = 'ch-toggle-right';
+  var toggle = document.createElement('button');
+  toggle.className = 'ch-toggle' + (enabled ? ' ch-toggle-on' : '');
+  toggle.type = 'button';
+  toggle.setAttribute('role', 'switch');
+  toggle.setAttribute('aria-checked', String(!!enabled));
+  var knob = document.createElement('span');
+  knob.className = 'ch-toggle-knob';
+  toggle.appendChild(knob);
+  toggle.onclick = function() {
+    var next = !enabled;
+    onToggle(next);
+  };
+  right.appendChild(toggle);
+  if (enabled) {
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'ch-text-input';
+    inp.value = text || '';
+    inp.placeholder = placeholder || '';
+    var _t;
+    inp.oninput = function() { clearTimeout(_t); _t = setTimeout(function() { onText(inp.value); }, 150); };
+    right.appendChild(inp);
+  }
+  row.appendChild(right);
+  return row;
+}
+
+// Build the multi-select Y-axis UI: one dropdown per selected column + "Add column" button
+function chMultiY(id, yFields, colOpts) {
+  var s = _chState[id];
+  var wrapper = document.createElement('div');
+  wrapper.className = 'ch-multi-y';
+
+  var usedSet = {};
+  yFields.forEach(function(f) { usedSet[f] = true; });
+
+  yFields.forEach(function(fieldName, idx) {
+    var itemRow = document.createElement('div');
+    itemRow.className = 'ch-multi-y-item';
+    var filteredOpts = colOpts.filter(function(o) {
+      return o[0] === fieldName || !usedSet[o[0]];
+    });
+    var sel = chSel(fieldName, filteredOpts, function(v) {
+      if (s.yAxisLabel === s.yFields[idx]) s.yAxisLabel = v;
+      s.yFields[idx] = v;
+      chBuildForm(id);
+      chRender(id);
+    });
+    itemRow.appendChild(sel);
+    if (yFields.length > 1) {
+      var removeBtn = document.createElement('button');
+      removeBtn.className = 'ch-remove-btn';
+      removeBtn.type = 'button';
+      removeBtn.title = __i18n.removeColumn;
+      removeBtn.textContent = '✕';
+      removeBtn.onclick = function() {
+        s.yFields.splice(idx, 1);
+        if (s.yFields.length < 2) s.colorField = null;
+        chBuildForm(id);
+        chRender(id);
+      };
+      itemRow.appendChild(removeBtn);
+    }
+    wrapper.appendChild(itemRow);
+  });
+
+  // "Add column" button — shows remaining columns not yet selected
+  var remaining = colOpts.filter(function(o) { return !usedSet[o[0]]; });
+  if (remaining.length > 0) {
+    var addBtn = document.createElement('button');
+    addBtn.className = 'ch-add-col-btn';
+    addBtn.type = 'button';
+    addBtn.textContent = '+ ' + __i18n.addColumn;
+    var menuDiv = document.createElement('div');
+    menuDiv.className = 'ch-add-col-menu';
+    menuDiv.hidden = true;
+    var hdr = document.createElement('div');
+    hdr.className = 'ch-add-col-header';
+    hdr.textContent = __i18n.columns;
+    menuDiv.appendChild(hdr);
+    remaining.forEach(function(o) {
+      var item = document.createElement('button');
+      item.className = 'ch-add-col-item';
+      item.type = 'button';
+      item.textContent = o[1];
+      item.onclick = function(e) {
+        e.stopPropagation();
+        s.yFields.push(o[0]);
+        if (s.yFields.length >= 2) s.colorField = null;
+        menuDiv.hidden = true;
+        chBuildForm(id);
+        chRender(id);
+      };
+      menuDiv.appendChild(item);
+    });
+    addBtn.onclick = function(e) {
+      e.stopPropagation();
+      menuDiv.hidden = !menuDiv.hidden;
+    };
+    var addWrapper = document.createElement('div');
+    addWrapper.className = 'ch-add-col-wrapper';
+    addWrapper.appendChild(addBtn);
+    addWrapper.appendChild(menuDiv);
+    wrapper.appendChild(addWrapper);
+  }
+  return wrapper;
+}
+
+// Rebuild the editor form based on current state
+function chBuildForm(id) {
+  var s = _chState[id];
+  var form = document.getElementById(id + '-form');
+  if (!form) return;
+  while (form.firstChild) form.removeChild(form.firstChild);
+
+  var colOpts     = s.cols.map(function(c) { return [c.name, c.name]; });
+  var colOptsNone = [['', __i18n.noneParenthesized]].concat(colOpts);
+  var isArc       = s.type === 'arc';
+  var isAgg       = s.aggregate && s.aggregate !== 'none';
+
+  function re(fn) { return function(v) { fn(v); chRender(id); }; }
+
+  // Chart type — primary dropdown matching the live-app "Chart type" field
+  form.appendChild(chRow(__i18n.chartType, chSel(s.type || 'grouped-bar', [
+    ['grouped-bar', __i18n.barChart],
+    ['stacked-bar', __i18n.stackedBarChart],
+    ['line',        __i18n.lineChart],
+    ['area',        __i18n.areaChart],
+    ['arc',         __i18n.pieChart],
+  ], function(v) { s.type = v; chBuildForm(id); chRender(id); })));
+
+  form.appendChild(chDivider());
+
+  // X-axis + sort (not for pie)
+  if (!isArc) {
+    form.appendChild(chRow(__i18n.xAxis, chSel(s.xField || '', colOpts,
+      function(v) { if (s.xAxisLabel === s.xField) s.xAxisLabel = v; s.xField = v; s.timeResolution = 'none'; chBuildForm(id); chRender(id); })));
+
+    // Time resolution — shown when X-axis is a date/timestamp column
+    var xCol = s.cols.find(function(c) { return c.name === s.xField; });
+    if (xCol && xCol.type === 'temporal') {
+      form.appendChild(chRow(__i18n.timeResolution, chSel(s.timeResolution || 'none', [
+        ['none',                     __i18n.none],
+        ['year',                     __i18n.year],
+        ['yearmonth',                __i18n.month],
+        ['yearweek',                 __i18n.week],
+        ['yearmonthdate',            __i18n.day],
+        ['yearmonthdatehours',       __i18n.hours],
+        ['yearmonthdatehoursminutes',__i18n.minutes],
+      ], re(function(v) { s.timeResolution = v; }))));
+    }
+
+    form.appendChild(chRow(__i18n.sort, chSel(s.sortX || 'none', [
+      ['none',         __i18n.none],
+      ['x-ascending',  __i18n.byXAscending],
+      ['x-descending', __i18n.byXDescending],
+      ['y-ascending',  __i18n.byYAscending],
+      ['y-descending', __i18n.byYDescending],
+    ], re(function(v) { s.sortX = v; }))));
+    form.appendChild(chDivider());
+  }
+
+  // Y-axis / Value — multi-select with "Add column" (not for pie)
+  if (isArc) {
+    form.appendChild(chRow(__i18n.value, chSel(
+      (s.yFields && s.yFields[0]) || '', colOpts,
+      re(function(v) { s.yFields = v ? [v] : []; }))));
+  } else {
+    form.appendChild(chRow(__i18n.yAxis, chMultiY(id, s.yFields || [], colOpts)));
+  }
+
+  form.appendChild(chRow(__i18n.aggregate, chSel(s.aggregate || 'none', [
+    ['none',   __i18n.none],
+    ['sum',    __i18n.sum],
+    ['mean',   __i18n.average],
+    ['count',  __i18n.count],
+    ['min',    __i18n.min],
+    ['max',    __i18n.max],
+    ['median', __i18n.median],
+  ], function(v) {
+    s.aggregate = v;
+    if (v !== 'none') s.limit = 0; // Match live app: reset limit when aggregating
+    chBuildForm(id);
+    chRender(id);
+  })));
+
+  form.appendChild(chDivider());
+
+  // Group by (color) — hidden when multiple Y columns are selected (they use fold)
+  if (!s.yFields || s.yFields.length < 2) {
+    form.appendChild(chRow(__i18n.groupBy, chSel(s.colorField || '', colOptsNone,
+      function(v) { s.colorField = v || null; chBuildForm(id); chRender(id); })));
+  }
+
+  // Limit
+  var xColForLimit = s.cols.find(function(c) { return c.name === s.xField; });
+  var xIsRawTemporal = xColForLimit && xColForLimit.type === 'temporal' &&
+                       (!s.timeResolution || s.timeResolution === 'none');
+  if (!isArc && !isAgg && !xIsRawTemporal) {
+    form.appendChild(chRow(__i18n.limit, chSel(String(s.limit != null ? s.limit : -50), [
+      ['0',    __i18n.none],
+      ['-10',  __i18n.top10],
+      ['-25',  __i18n.top25],
+      ['-50',  __i18n.top50],
+      ['-100', __i18n.top100],
+      ['10',   __i18n.bottom10],
+      ['50',   __i18n.bottom50],
+      ['100',  __i18n.bottom100],
+    ], re(function(v) { s.limit = Number(v); }))));
+  }
+
+  form.appendChild(chDivider());
+
+  // Axis labels (toggle + text input)
+  if (!isArc) {
+    form.appendChild(chToggleText(__i18n.xAxisLabel,
+      s.xAxisLabelEnabled, s.xAxisLabel, __i18n.addLabel,
+      function(v) { s.xAxisLabelEnabled = v; chBuildForm(id); chRender(id); },
+      function(v) { s.xAxisLabel = v; chRender(id); }
+    ));
+    form.appendChild(chToggleText(__i18n.yAxisLabel,
+      s.yAxisLabelEnabled, s.yAxisLabel, __i18n.addLabel,
+      function(v) { s.yAxisLabelEnabled = v; chBuildForm(id); chRender(id); },
+      function(v) { s.yAxisLabel = v; chRender(id); }
+    ));
+  }
+}
+
+// Pre-filter vals to top/bottom N groups by aggregate Y value.
+// Runs client-side so the Vega spec stays free of window transforms.
+function chApplyLimit(vals, xF, yF, agg, limit) {
+  if (!limit || !xF || !yF) return vals;
+  var groups = {};
+  vals.forEach(function(row) {
+    var xVal = row[xF];
+    if (xVal == null) return;
+    var k = String(xVal);
+    if (!groups[k]) groups[k] = { sum: 0, count: 0, min: Infinity, max: -Infinity };
+    var yVal = parseFloat(row[yF]);
+    if (!isNaN(yVal)) {
+      groups[k].sum   += yVal;
+      groups[k].count += 1;
+      if (yVal < groups[k].min) groups[k].min = yVal;
+      if (yVal > groups[k].max) groups[k].max = yVal;
+    }
+  });
+  var keys = Object.keys(groups);
+  if (keys.length <= Math.abs(limit)) return vals;
+  keys.sort(function(a, b) {
+    function av(g) {
+      if (agg === 'count') return g.count;
+      if (agg === 'mean')  return g.count > 0 ? g.sum / g.count : 0;
+      if (agg === 'min')   return g.min;
+      if (agg === 'max')   return g.max;
+      return g.sum;
+    }
+    var d = av(groups[b]) - av(groups[a]);
+    return limit < 0 ? d : -d; // negative = top N desc; positive = bottom N asc
+  });
+  var keep = {};
+  keys.slice(0, Math.abs(limit)).forEach(function(k) { keep[k] = true; });
+  return vals.filter(function(row) {
+    var xVal = row[xF];
+    return xVal != null && keep[String(xVal)];
+  });
+}
+
+// Build a Vega-Lite spec from current editor state
+function chBuildSpec(id) {
+  var s       = _chState[id];
+  var type    = s.type;
+  var xF      = s.xField;
+  var yFields = s.yFields || [];
+  var yF      = yFields[0];
+  var useFold = yFields.length >= 2;
+  var colorF  = useFold ? null : s.colorField;
+  var agg     = s.aggregate || 'none';
+  var sortX   = s.sortX || 'none';
+  var limit   = s.limit != null ? s.limit : -50;
+  var timeRes = s.timeResolution || 'none';
+
+  function vt(name) {
+    var col = (s.cols || []).find(function(c) { return c.name === name; });
+    if (!col) return 'nominal';
+    if (col.type === 'quantitative') return 'quantitative';
+    if (col.type === 'temporal')     return 'temporal';
+    return 'nominal';
+  }
+
+  var xIsTemporal = vt(xF) === 'temporal';
+  var shouldApplyLimit = !xIsTemporal || timeRes !== 'none';
+  var filteredVals = (type !== 'arc' && shouldApplyLimit)
+    ? chApplyLimit(s.vals, xF, yF, agg, limit)
+    : s.vals;
+
+  // Vega's temporal parsing mutates data values in-place from date strings
+  // to epoch-ms numbers. If a temporal column is also used as group-by color,
+  // the legend would show raw numbers. Fix: copy the string value into a
+  // separate "__label" field that Vega won't parse, and use that for color.
+  var colorIsTemporal = colorF && vt(colorF) === 'temporal';
+  var colorFieldForEnc = colorF;
+  if (colorIsTemporal) {
+    colorFieldForEnc = '__ch_label_' + colorF;
+    filteredVals = filteredVals.map(function(row) {
+      var copy = Object.assign({}, row);
+      copy[colorFieldForEnc] = String(row[colorF] == null ? '' : row[colorF]);
+      return copy;
+    });
+  }
+
+  var base = {
+    $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+    width: 'container', height: 300,
+    autosize: { type: 'fit', contains: 'padding' },
+    background: 'transparent',
+    data: { values: filteredVals },
+  };
+
+  var legendBottom = { orient: 'bottom', columns: 4 };
+
+  // Axis label helpers: returns title string or empty string (hidden)
+  var xTitle = s.xAxisLabelEnabled ? (s.xAxisLabel || xF || '') : '';
+  var yTitle = s.yAxisLabelEnabled ? (s.yAxisLabel || (useFold ? '' : yF) || '') : '';
+
+  if (type === 'arc') {
+    var theta = { field: yF, type: 'quantitative' };
+    if (agg !== 'none') theta.aggregate = agg;
+    return Object.assign({}, base, {
+      mark: { type: 'arc', tooltip: true },
+      encoding: {
+        theta: theta,
+        color: colorF ? { field: colorF, type: 'nominal', legend: legendBottom } : undefined,
+      },
+    });
+  }
+
+  // When multiple Y fields are selected, use a fold transform to melt
+  // them into a single "variable"/"value" pair — same as the live chart.
+  if (useFold) {
+    base.transform = [{ fold: yFields, as: ['__series__', '__value__'] }];
+  }
+
+  // Build X encoding
+  var xEnc = null;
+  if (xF) {
+    if (xIsTemporal && timeRes !== 'none') {
+      xEnc = {
+        field: xF,
+        type: 'ordinal',
+        timeUnit: { unit: timeRes, utc: true },
+        sort: 'ascending',
+        axis: { labelAngle: -35, labelLimit: 120, title: xTitle },
+      };
+    } else if (xIsTemporal) {
+      xEnc = {
+        field: xF,
+        type: 'temporal',
+        scale: { type: 'utc' },
+        sort: null,
+        axis: { labelAngle: -35, labelLimit: 120, title: xTitle },
+      };
+    } else {
+      xEnc = {
+        field: xF,
+        type:  vt(xF),
+        sort:  null,
+        axis:  { labelAngle: -35, labelLimit: 120, title: xTitle },
+      };
+    }
+    if (sortX !== 'none') {
+      var p = sortX.split('-'), ax = p[0], dir = p[1];
+      xEnc.sort = ax === 'x' ? dir : { encoding: 'y', order: dir };
+    }
+  }
+
+  var yEnc;
+  if (useFold) {
+    yEnc = { field: '__value__', type: 'quantitative', axis: { title: yTitle } };
+    if (agg !== 'none') yEnc.aggregate = agg;
+  } else {
+    yEnc = yF ? { field: yF, type: vt(yF), axis: { title: yTitle } } : null;
+    if (yEnc && agg !== 'none') yEnc.aggregate = agg;
+  }
+
+  var enc = { x: xEnc, y: yEnc, tooltip: true };
+
+  if (useFold) {
+    enc.color = { field: '__series__', type: 'nominal', legend: legendBottom };
+  } else if (colorFieldForEnc) {
+    enc.color = { field: colorFieldForEnc, type: 'nominal', legend: legendBottom };
+  }
+
+  var markType = (type === 'grouped-bar' || type === 'stacked-bar') ? 'bar' : type;
+  if (type === 'grouped-bar') {
+    if (useFold) {
+      enc.xOffset = { field: '__series__', type: 'nominal' };
+      if (yEnc) enc.y = Object.assign({}, yEnc, { stack: false });
+    } else if (colorFieldForEnc) {
+      enc.xOffset = { field: colorFieldForEnc, type: 'nominal' };
+      if (yEnc) enc.y = Object.assign({}, yEnc, { stack: false });
+    }
+  }
+
+  return Object.assign({}, base, {
+    mark: { type: markType, tooltip: true },
+    encoding: enc,
+  });
+}
+
+function chRender(id) {
+  if (typeof vegaEmbed !== 'function') return;
+  var el = document.getElementById(id + '-vega');
+  if (!el) return;
+  vegaEmbed(el, chBuildSpec(id), { actions: false }).catch(console.error);
+}
+</script>
+</body>
+</html>
